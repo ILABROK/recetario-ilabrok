@@ -234,9 +234,19 @@
   <style>
     body {
       background-color: #FFF8F5;
+      background-image: radial-gradient(circle at 15% 10%, rgba(255, 220, 199, 0.35) 0%, transparent 45%),
+                        radial-gradient(circle at 85% 80%, rgba(255, 220, 199, 0.28) 0%, transparent 50%);
+      background-attachment: fixed;
       color: #2D1B10;
       font-family: 'Inter', sans-serif;
       -webkit-tap-highlight-color: transparent;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
     h1, h2, h3, h4, .font-display {
       font-family: 'Montserrat', sans-serif;
@@ -281,6 +291,7 @@
     }
     html.dark-mode body {
       background-color: #1A120E !important;
+      background-image: radial-gradient(circle at 15% 10%, rgba(139, 80, 35, 0.16) 0%, transparent 45%) !important;
       color: #F5EBE4 !important;
     }
     html.dark-mode .bg-white {
@@ -319,7 +330,7 @@
 <body class="min-h-screen flex flex-col selection:bg-durazno selection:text-cafe-ink pb-24">
 
   <!-- Barra de navegación superior -->
-  <header class="sticky top-0 z-30 bg-terracota text-white shadow-md">
+  <header class="sticky top-0 z-30 bg-terracota/95 backdrop-blur-md text-white shadow-md border-b border-white/10">
     <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <button id="btnHome" type="button" class="flex items-center gap-2.5 text-left focus:outline-none group">
         <div class="w-10 h-10 rounded-2xl bg-durazno text-terracota flex items-center justify-center shadow-sm group-active:scale-95 transition">
@@ -486,8 +497,19 @@
       </div>
 
       <!-- Cabecera técnica de la receta -->
-      <div id="detailHeaderCard" class="bg-white rounded-3xl p-5 shadow-warm border border-cafe-border space-y-4">
+      <div id="detailHeaderCard" class="animate-fade-up bg-white rounded-3xl p-5 shadow-warm border border-cafe-border space-y-4">
         <!-- Se inyecta dinámicamente -->
+      </div>
+
+      <!-- Barra de progreso de preparación -->
+      <div class="no-print bg-white rounded-2xl px-4 py-3 shadow-warm border border-cafe-border space-y-1.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold text-cafe-ink">Progreso de preparación</span>
+          <span id="recipeProgressLabel" class="font-bold text-terracota">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-crema-soft rounded-full overflow-hidden border border-cafe-border/60">
+          <div id="recipeProgressBar" class="h-full bg-gradient-to-r from-terracota to-amber-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
       </div>
 
       <!-- Panel de Calculadora Dinámica de Escalado -->
@@ -708,7 +730,7 @@
   </main>
 
   <!-- MINI TEMPORIZADOR FLOTANTE DE COCINA -->
-  <div id="floatingTimerBar" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-lg bg-cafe-ink text-white rounded-2xl px-4 py-2.5 shadow-floating border border-white/10 flex items-center justify-between gap-2">
+  <div id="floatingTimerBar" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-lg bg-cafe-ink/90 backdrop-blur-md text-white rounded-2xl px-4 py-2.5 shadow-floating border border-white/15 flex items-center justify-between gap-2">
     <div class="flex items-center gap-2.5">
       <div class="w-9 h-9 rounded-xl bg-terracota flex items-center justify-center text-durazno shrink-0">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1677,9 +1699,18 @@
         const safeIngs = recipe.ingredients.slice(0, 5).map(i => escapeHtml(i.name)).join(' • ');
         const safeTemp = escapeHtml(recipe.temp);
         const safeTime = escapeHtml(recipe.time);
+        const accentClass = recipe.category === 'Panadería'
+          ? 'from-terracota to-amber-500'
+          : recipe.category === 'Postres'
+          ? 'from-rose-400 to-durazno-dark'
+          : recipe.category === 'Bebidas'
+          ? 'from-amber-700 to-yellow-600'
+          : 'from-emerald-600 to-teal-500';
         return `
           <article data-recipe-id="${safeId}"
-            class="recipe-card cursor-pointer bg-white rounded-3xl p-4 sm:p-5 shadow-warm border border-cafe-border hover:border-terracota/50 transition active:scale-[0.99] flex flex-col justify-between gap-3">
+            class="recipe-card animate-fade-up cursor-pointer bg-white rounded-3xl overflow-hidden shadow-warm border border-cafe-border hover:border-terracota/50 hover:-translate-y-0.5 hover:shadow-floating transition-all duration-200 active:scale-[0.99] flex flex-col justify-between">
+            <div class="h-1.5 w-full bg-gradient-to-r ${accentClass}"></div>
+            <div class="p-4 sm:p-5 flex flex-col justify-between gap-3 flex-1">
             <div class="space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-durazno-light text-terracota text-[11px] font-bold">
@@ -1709,6 +1740,7 @@
                 <span class="block text-cafe-muted">Base 1x</span>
                 <span class="font-bold text-terracota">${(netWeightBase / 1000).toFixed(2)} kg</span>
               </div>
+            </div>
             </div>
           </article>
         `;
@@ -2033,6 +2065,17 @@
           updateScaledRecipeView();
         });
       });
+
+      // Actualizar barra de progreso
+      const totalItems = recipe.ingredients.length + recipe.steps.length;
+      const doneItems = state.checkedIngredients.size + state.checkedSteps.size;
+      const pct = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 0;
+      const progBar = document.getElementById('recipeProgressBar');
+      const progLbl = document.getElementById('recipeProgressLabel');
+      if (progBar && progLbl) {
+        progBar.style.width = `${pct}%`;
+        progLbl.textContent = `${doneItems}/${totalItems} (${pct}%)`;
+      }
 
       // Tips (1 a la vez, cambia al presionar)
       const tipsEl = document.getElementById('recipeTipsText');
