@@ -189,6 +189,30 @@
     </div>
   </div>
 
+  <!-- MODAL 10: MENÚ DE HERRAMIENTAS -->
+  <div id="modalToolsMenu" class="hidden fixed inset-0 z-50 bg-cafe-ink/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-cafe-border space-y-3">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-terracota">Opciones</span>
+          <h3 class="font-display font-extrabold text-lg text-cafe-ink mt-0.5">Herramientas</h3>
+        </div>
+        <button type="button" aria-label="Cerrar modal" class="close-modal p-2 rounded-xl bg-crema text-cafe-muted hover:text-cafe-ink">✕</button>
+      </div>
+      <div class="grid grid-cols-1 gap-2">
+        <button id="btnOpenConverter" type="button" class="w-full text-left px-4 py-3 rounded-2xl bg-crema border border-cafe-border font-semibold text-sm text-cafe-ink hover:border-terracota transition">🔄 Conversor de medidas y °C/°F</button>
+        <button id="btnOpenSubstitutes" type="button" class="w-full text-left px-4 py-3 rounded-2xl bg-crema border border-cafe-border font-semibold text-sm text-cafe-ink hover:border-terracota transition">🔁 Guía rápida de sustitutos</button>
+        <button id="btnOpenSync" type="button" class="w-full text-left px-4 py-3 rounded-2xl bg-crema border border-cafe-border font-semibold text-sm text-cafe-ink hover:border-terracota transition">☁️ Sincronizar Google Sheet</button>
+        <button id="btnExportBackup" type="button" class="w-full text-left px-4 py-3 rounded-2xl bg-crema border border-cafe-border font-semibold text-sm text-cafe-ink hover:border-terracota transition">⬇ Exportar respaldo (.json)</button>
+        <label class="cursor-pointer w-full text-left px-4 py-3 rounded-2xl bg-crema border border-cafe-border font-semibold text-sm text-cafe-ink hover:border-terracota transition block">
+          ⬆ Importar respaldo (.json)
+          <input id="inputImportBackup" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+        <button id="btnOpenFirebase" type="button" class="w-full text-left px-4 py-3 rounded-2xl bg-durazno-light border border-durazno font-bold text-sm text-terracota hover:bg-durazno transition">🚀 Subir a Firebase Hosting</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     tailwind.config = {
       theme: {
@@ -352,25 +376,11 @@
           🌙
         </button>
 
-        <!-- Botón Sustitutos -->
-        <button id="btnOpenSubstitutes" type="button" title="Guía de sustitutos"
-          class="p-2.5 rounded-xl bg-terracota-dark/70 hover:bg-terracota-dark border border-white/15 text-xs font-semibold flex items-center gap-1 transition active:scale-95">
-          <span>🔁</span>
-          <span class="hidden lg:inline">Sustitutos</span>
-        </button>
-
         <!-- Botón Despensa e Historial -->
         <button id="btnOpenWorkshop" type="button" title="Despensa e Historial de producción"
-          class="p-2.5 rounded-xl bg-terracota-dark/70 hover:bg-terracota-dark border border-white/15 text-xs font-semibold flex items-center gap-1 transition active:scale-95">
-          <span>📦</span>
-          <span class="hidden lg:inline">Taller</span>
-        </button>
-
-        <!-- Botón Conversor -->
-        <button id="btnOpenConverter" type="button" title="Conversor de medidas y temperatura"
           class="p-2.5 rounded-xl bg-terracota-dark/70 hover:bg-terracota-dark border border-white/15 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
-          <span>🔄</span>
-          <span class="hidden md:inline">Conversor</span>
+          <span>📦</span>
+          <span class="hidden sm:inline">Taller</span>
         </button>
 
         <!-- Botón Wake Lock (Mantener pantalla encendida) -->
@@ -379,25 +389,14 @@
           <svg id="wakeLockIcon" class="w-4 h-4 text-durazno" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
           </svg>
-          <span id="wakeLockLabel" class="hidden sm:inline">Pantalla Activa</span>
+          <span id="wakeLockLabel" class="hidden sm:inline">Pantalla</span>
         </button>
 
-        <!-- Botón Sincronizar Google Sheet -->
-        <button id="btnOpenSync" type="button" title="Sincronizar Google Sheet"
-          class="p-2.5 rounded-xl bg-terracota-dark/70 hover:bg-terracota-dark border border-white/15 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
-          <svg class="w-4 h-4 text-durazno" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          <span class="hidden md:inline">Google Sheet</span>
-        </button>
-
-        <!-- Botón Deploy Firebase -->
-        <button id="btnOpenFirebase" type="button" title="Archivos para Firebase Hosting"
+        <!-- Botón Menú Herramientas -->
+        <button id="btnOpenToolsMenu" type="button" title="Herramientas, respaldo y nube"
           class="p-2.5 rounded-xl bg-durazno text-terracota font-bold text-xs flex items-center gap-1.5 shadow-sm hover:bg-durazno-light transition active:scale-95">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-          </svg>
-          <span class="hidden sm:inline">Firebase</span>
+          <span>⚙️</span>
+          <span class="hidden sm:inline">Menú</span>
         </button>
       </div>
     </div>
@@ -433,13 +432,8 @@
       <!-- Barra de info rápida y acciones de catálogo -->
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-cafe-muted px-1">
         <span id="recipeCountLabel" class="font-medium">Mostrando 9 recetas estandarizadas</span>
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button id="btnExportBackup" type="button" class="px-2.5 py-1 rounded-full bg-white border border-cafe-border text-cafe-ink font-semibold hover:border-terracota transition">⬇ Respaldo</button>
-          <label class="cursor-pointer px-2.5 py-1 rounded-full bg-white border border-cafe-border text-cafe-ink font-semibold hover:border-terracota transition">
-            ⬆ Importar
-            <input id="inputImportBackup" type="file" accept=".json,application/json" class="hidden" />
-          </label>
-          <button id="btnNewRecipe" type="button" class="px-3 py-1 rounded-full bg-terracota text-white font-bold hover:bg-terracota-dark transition">+ Nueva Receta</button>
+        <div class="flex items-center gap-2">
+          <button id="btnNewRecipe" type="button" class="px-3 py-1.5 rounded-full bg-terracota text-white font-bold hover:bg-terracota-dark transition active:scale-95">+ Nueva Receta</button>
           <span id="dataSourceBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-durazno-light text-terracota font-semibold">
             <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
             Base ILABROK v2.0
@@ -456,42 +450,47 @@
     <!-- VISTA 2: DETALLE DE RECETA Y CALCULADORA -->
     <section id="viewDetail" class="hidden space-y-4">
       <!-- Botón regresar + acciones superiores -->
-      <div class="no-print flex flex-wrap items-center justify-between gap-2">
-        <button id="btnBackToCatalog" type="button"
-          class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white border border-cafe-border text-sm font-semibold text-terracota shadow-sm hover:bg-crema-soft active:scale-95 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-          </svg>
-          Todas las recetas
-        </button>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="btnOpenCookMode" type="button"
-            class="px-3 py-2.5 rounded-xl bg-cafe-ink text-durazno text-xs font-bold hover:opacity-90 active:scale-95 transition">
-            👨‍🍳 Modo Cocina
+      <div class="no-print space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <button id="btnBackToCatalog" type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white border border-cafe-border text-sm font-semibold text-terracota shadow-sm hover:bg-crema-soft active:scale-95 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            Todas
           </button>
+
+          <div class="flex items-center gap-2">
+            <button id="btnOpenCookMode" type="button"
+              class="px-3 py-2.5 rounded-xl bg-cafe-ink text-durazno text-xs font-bold hover:opacity-90 active:scale-95 transition">
+              👨‍🍳 Modo Cocina
+            </button>
+            <button id="btnCopyShoppingList" type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-terracota text-white text-xs sm:text-sm font-semibold shadow-sm hover:bg-terracota-dark active:scale-95 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+              </svg>
+              Copiar lista
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
           <button id="btnLogBatch" type="button" title="Registrar lote en historial"
-            class="px-3 py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800 active:scale-95 transition">
+            class="px-3 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800 active:scale-95 transition">
             ✅ Lote hecho
           </button>
           <button id="btnOpenEditRecipe" type="button"
-            class="px-3 py-2.5 rounded-xl bg-durazno-light border border-durazno text-xs font-bold text-terracota hover:bg-durazno active:scale-95 transition">
+            class="px-3 py-2 rounded-xl bg-durazno-light border border-durazno text-xs font-bold text-terracota hover:bg-durazno active:scale-95 transition">
             ✏️ Editar
           </button>
           <button id="btnResetChecks" type="button"
-            class="px-3 py-2.5 rounded-xl bg-white border border-cafe-border text-xs font-semibold text-cafe-muted hover:text-terracota active:scale-95 transition">
+            class="px-3 py-2 rounded-xl bg-white border border-cafe-border text-xs font-semibold text-cafe-muted hover:text-terracota active:scale-95 transition">
             Limpiar marcas
           </button>
           <button id="btnPrintRecipe" type="button" title="Imprimir o guardar PDF"
-            class="px-3 py-2.5 rounded-xl bg-white border border-cafe-border text-xs font-semibold text-cafe-ink hover:border-terracota active:scale-95 transition">
+            class="px-3 py-2 rounded-xl bg-white border border-cafe-border text-xs font-semibold text-cafe-ink hover:border-terracota active:scale-95 transition">
             🖨️ Imprimir
-          </button>
-          <button id="btnCopyShoppingList" type="button"
-            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-terracota text-white text-xs sm:text-sm font-semibold shadow-sm hover:bg-terracota-dark active:scale-95 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
-            </svg>
-            Copiar lista
           </button>
         </div>
       </div>
@@ -524,7 +523,7 @@
           </div>
           <div class="flex items-center gap-2 bg-crema-soft px-3 py-1.5 rounded-2xl border border-durazno">
             <label for="multiplierInput" class="text-xs font-bold text-terracota uppercase">Factor:</label>
-            <input id="multiplierInput" type="number" step="0.05" min="0.05" max="50" value="1"
+            <input id="multiplierInput" type="number" inputmode="decimal" step="0.05" min="0.05" max="50" value="1"
               class="w-20 text-right font-display font-extrabold text-lg text-terracota bg-white rounded-xl px-2 py-1 border border-cafe-border focus:outline-none focus:ring-2 focus:ring-terracota" />
             <span class="font-display font-bold text-sm text-terracota">x</span>
           </div>
@@ -730,7 +729,7 @@
   </main>
 
   <!-- MINI TEMPORIZADOR FLOTANTE DE COCINA -->
-  <div id="floatingTimerBar" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-lg bg-cafe-ink/90 backdrop-blur-md text-white rounded-2xl px-4 py-2.5 shadow-floating border border-white/15 flex items-center justify-between gap-2">
+  <div id="floatingTimerBar" class="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-lg bg-cafe-ink/90 backdrop-blur-md text-white rounded-2xl px-4 py-2.5 shadow-floating border border-white/15 flex items-center justify-between gap-2">
     <div class="flex items-center gap-2.5">
       <div class="w-9 h-9 rounded-xl bg-terracota flex items-center justify-center text-durazno shrink-0">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -745,11 +744,11 @@
 
     <div class="flex items-center gap-1.5">
       <!-- Presets rápidos de tiempo -->
-      <button type="button" data-timer-min="5" class="timer-preset px-2 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition">5m</button>
-      <button type="button" data-timer-min="15" class="timer-preset px-2 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition">15m</button>
-      <button type="button" data-timer-min="75" class="timer-preset hidden sm:inline-block px-2 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition">1:15h</button>
-      <input id="timerCustomMin" type="number" min="1" max="1440" placeholder="min" title="Escribir minutos" aria-label="Minutos personalizados"
-        class="w-12 px-1.5 py-1.5 rounded-lg bg-white/15 text-white placeholder:text-white/60 text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-durazno" />
+      <button type="button" data-timer-min="5" class="timer-preset px-2.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition">5m</button>
+      <button type="button" data-timer-min="15" class="timer-preset px-2.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition">15m</button>
+      <button type="button" data-timer-min="75" class="timer-preset hidden sm:inline-block px-2.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition">1:15h</button>
+      <input id="timerCustomMin" type="number" inputmode="numeric" min="1" max="1440" placeholder="min" title="Escribir minutos" aria-label="Minutos personalizados"
+        class="w-12 px-1.5 py-2 rounded-lg bg-white/15 text-white placeholder:text-white/60 text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-durazno" />
 
       <!-- Play / Pause -->
       <button id="btnTimerToggle" type="button" class="px-3 py-1.5 rounded-xl bg-terracota hover:bg-terracota-light text-white text-xs font-bold transition active:scale-95">
@@ -780,7 +779,7 @@
       <div class="bg-crema rounded-2xl p-4 border border-cafe-border space-y-2">
         <label for="reverseAvailableInput" class="block text-xs font-bold text-cafe-ink uppercase">Cantidad que tienes disponible:</label>
         <div class="flex items-center gap-2">
-          <input id="reverseAvailableInput" type="number" step="any" min="0.01"
+          <input id="reverseAvailableInput" type="number" inputmode="decimal" step="any" min="0.01"
             class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cafe-border font-display font-bold text-lg text-terracota focus:outline-none focus:ring-2 focus:ring-terracota" />
           <span id="reverseUnitLabel" class="font-bold text-sm text-cafe-muted shrink-0">gramo</span>
         </div>
@@ -1099,6 +1098,30 @@
           <button id="btnClearHistory" type="button" class="text-[11px] font-semibold text-cafe-muted hover:text-red-600">Limpiar historial</button>
         </div>
         <div id="historyListContainer" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 10: MENÚ DE HERRAMIENTAS -->
+  <div id="modalToolsMenu" class="hidden fixed inset-0 z-50 bg-cafe-ink/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-cafe-border space-y-3">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-terracota">Opciones</span>
+          <h3 class="font-display font-extrabold text-lg text-cafe-ink mt-0.5">Herramientas</h3>
+        </div>
+        <button type="button" aria-label="Cerrar modal" class="close-modal p-2 rounded-xl bg-crema text-cafe-muted hover:text-cafe-ink">✕</button>
+      </div>
+      <div class="grid grid-cols-1 gap-2">
+        <button id="btnOpenConverter" type="button" class="w-full text-left px-4 py-3 rounded-2xl bg-crema border border-cafe-border font-semibold text-sm text-cafe-ink hover:border-terracota transition">🔄 Conversor de medidas y °C/°F</button>
+        <button id="btnOpenSubstitutes" type="button" class="w-full text-left px-4 py-3 rounded-2xl bg-crema border border-cafe-border font-semibold text-sm text-cafe-ink hover:border-terracota transition">🔁 Guía rápida de sustitutos</button>
+        <button id="btnOpenSync" type="button" class="w-full text-left px-4 py-3 rounded-2xl bg-crema border border-cafe-border font-semibold text-sm text-cafe-ink hover:border-terracota transition">☁️ Sincronizar Google Sheet</button>
+        <button id="btnExportBackup" type="button" class="w-full text-left px-4 py-3 rounded-2xl bg-crema border border-cafe-border font-semibold text-sm text-cafe-ink hover:border-terracota transition">⬇ Exportar respaldo (.json)</button>
+        <label class="cursor-pointer w-full text-left px-4 py-3 rounded-2xl bg-crema border border-cafe-border font-semibold text-sm text-cafe-ink hover:border-terracota transition block">
+          ⬆ Importar respaldo (.json)
+          <input id="inputImportBackup" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+        <button id="btnOpenFirebase" type="button" class="w-full text-left px-4 py-3 rounded-2xl bg-durazno-light border border-durazno font-bold text-sm text-terracota hover:bg-durazno transition">🚀 Subir a Firebase Hosting</button>
       </div>
     </div>
   </div>
@@ -2537,7 +2560,7 @@
     function setupFirebaseDownloads() {
       document.getElementById('btnDownloadIndex').addEventListener('click', () => {
         const clone = document.documentElement.cloneNode(true);
-        ['modalReverseScale', 'modalSyncSheet', 'modalFirebase', 'modalEditRecipe', 'modalNewRecipe', 'modalConverter', 'modalCookMode', 'modalSubstitutes', 'modalWorkshop'].forEach(id => {
+        ['modalReverseScale', 'modalSyncSheet', 'modalFirebase', 'modalEditRecipe', 'modalNewRecipe', 'modalConverter', 'modalCookMode', 'modalSubstitutes', 'modalWorkshop', 'modalToolsMenu'].forEach(id => {
           const modal = clone.querySelector('#' + id);
           if (modal) modal.classList.add('hidden');
         });
@@ -2618,6 +2641,7 @@ self.addEventListener('fetch', (e) => {
       document.getElementById('modalCookMode').classList.add('hidden');
       document.getElementById('modalSubstitutes').classList.add('hidden');
       document.getElementById('modalWorkshop').classList.add('hidden');
+      document.getElementById('modalToolsMenu').classList.add('hidden');
     }
 
     let cookStepIndex = 0;
@@ -2844,9 +2868,11 @@ self.addEventListener('fetch', (e) => {
 
       // Modales Sync & Firebase
       document.getElementById('btnOpenSync').addEventListener('click', () => {
+        closeAllModals();
         document.getElementById('modalSyncSheet').classList.remove('hidden');
       });
       document.getElementById('btnOpenFirebase').addEventListener('click', () => {
+        closeAllModals();
         document.getElementById('modalFirebase').classList.remove('hidden');
       });
 
@@ -2867,10 +2893,14 @@ self.addEventListener('fetch', (e) => {
       document.querySelectorAll('.close-modal').forEach(btn => {
         btn.addEventListener('click', closeAllModals);
       });
-      ['modalReverseScale', 'modalSyncSheet', 'modalFirebase', 'modalEditRecipe', 'modalNewRecipe', 'modalConverter', 'modalCookMode', 'modalSubstitutes', 'modalWorkshop'].forEach(id => {
+      ['modalReverseScale', 'modalSyncSheet', 'modalFirebase', 'modalEditRecipe', 'modalNewRecipe', 'modalConverter', 'modalCookMode', 'modalSubstitutes', 'modalWorkshop', 'modalToolsMenu'].forEach(id => {
         document.getElementById(id).addEventListener('click', (e) => {
           if (e.target.id === id) closeAllModals();
         });
+      });
+
+      document.getElementById('btnOpenToolsMenu').addEventListener('click', () => {
+        document.getElementById('modalToolsMenu').classList.remove('hidden');
       });
 
       // Modo Oscuro
@@ -2907,6 +2937,7 @@ self.addEventListener('fetch', (e) => {
 
       // Guía de Sustitutos
       document.getElementById('btnOpenSubstitutes').addEventListener('click', () => {
+        closeAllModals();
         document.getElementById('modalSubstitutes').classList.remove('hidden');
       });
 
@@ -2970,6 +3001,7 @@ self.addEventListener('fetch', (e) => {
 
       // Conversor rápido
       document.getElementById('btnOpenConverter').addEventListener('click', () => {
+        closeAllModals();
         updateConverter();
         document.getElementById('modalConverter').classList.remove('hidden');
       });
