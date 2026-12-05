@@ -202,13 +202,11 @@
       <div class="grid grid-cols-1 gap-2">
         <button id="btnOpenConverter" type="button" class="w-full text-left px-4 py-3 rounded-2xl bg-crema border border-cafe-border font-semibold text-sm text-cafe-ink hover:border-terracota transition">🔄 Conversor de medidas y °C/°F</button>
         <button id="btnOpenSubstitutes" type="button" class="w-full text-left px-4 py-3 rounded-2xl bg-crema border border-cafe-border font-semibold text-sm text-cafe-ink hover:border-terracota transition">🔁 Guía rápida de sustitutos</button>
-        <button id="btnOpenSync" type="button" class="w-full text-left px-4 py-3 rounded-2xl bg-crema border border-cafe-border font-semibold text-sm text-cafe-ink hover:border-terracota transition">☁️ Sincronizar Google Sheet</button>
         <button id="btnExportBackup" type="button" class="w-full text-left px-4 py-3 rounded-2xl bg-crema border border-cafe-border font-semibold text-sm text-cafe-ink hover:border-terracota transition">⬇ Exportar respaldo (.json)</button>
         <label class="cursor-pointer w-full text-left px-4 py-3 rounded-2xl bg-crema border border-cafe-border font-semibold text-sm text-cafe-ink hover:border-terracota transition block">
           ⬆ Importar respaldo (.json)
           <input id="inputImportBackup" type="file" accept=".json,application/json" class="hidden" />
         </label>
-        <button id="btnOpenFirebase" type="button" class="w-full text-left px-4 py-3 rounded-2xl bg-durazno-light border border-durazno font-bold text-sm text-terracota hover:bg-durazno transition">🚀 Subir a Firebase Hosting</button>
       </div>
     </div>
   </div>
@@ -1115,13 +1113,11 @@
       <div class="grid grid-cols-1 gap-2">
         <button id="btnOpenConverter" type="button" class="w-full text-left px-4 py-3 rounded-2xl bg-crema border border-cafe-border font-semibold text-sm text-cafe-ink hover:border-terracota transition">🔄 Conversor de medidas y °C/°F</button>
         <button id="btnOpenSubstitutes" type="button" class="w-full text-left px-4 py-3 rounded-2xl bg-crema border border-cafe-border font-semibold text-sm text-cafe-ink hover:border-terracota transition">🔁 Guía rápida de sustitutos</button>
-        <button id="btnOpenSync" type="button" class="w-full text-left px-4 py-3 rounded-2xl bg-crema border border-cafe-border font-semibold text-sm text-cafe-ink hover:border-terracota transition">☁️ Sincronizar Google Sheet</button>
         <button id="btnExportBackup" type="button" class="w-full text-left px-4 py-3 rounded-2xl bg-crema border border-cafe-border font-semibold text-sm text-cafe-ink hover:border-terracota transition">⬇ Exportar respaldo (.json)</button>
         <label class="cursor-pointer w-full text-left px-4 py-3 rounded-2xl bg-crema border border-cafe-border font-semibold text-sm text-cafe-ink hover:border-terracota transition block">
           ⬆ Importar respaldo (.json)
           <input id="inputImportBackup" type="file" accept=".json,application/json" class="hidden" />
         </label>
-        <button id="btnOpenFirebase" type="button" class="w-full text-left px-4 py-3 rounded-2xl bg-durazno-light border border-durazno font-bold text-sm text-terracota hover:bg-durazno transition">🚀 Subir a Firebase Hosting</button>
       </div>
     </div>
   </div>
@@ -2560,7 +2556,7 @@
     function setupFirebaseDownloads() {
       document.getElementById('btnDownloadIndex').addEventListener('click', () => {
         const clone = document.documentElement.cloneNode(true);
-        ['modalReverseScale', 'modalSyncSheet', 'modalFirebase', 'modalEditRecipe', 'modalNewRecipe', 'modalConverter', 'modalCookMode', 'modalSubstitutes', 'modalWorkshop', 'modalToolsMenu'].forEach(id => {
+        ['modalReverseScale', 'modalEditRecipe', 'modalNewRecipe', 'modalConverter', 'modalCookMode', 'modalSubstitutes', 'modalWorkshop', 'modalToolsMenu'].forEach(id => {
           const modal = clone.querySelector('#' + id);
           if (modal) modal.classList.add('hidden');
         });
@@ -2633,8 +2629,6 @@ self.addEventListener('fetch', (e) => {
      *************************************************************************/
     function closeAllModals() {
       document.getElementById('modalReverseScale').classList.add('hidden');
-      document.getElementById('modalSyncSheet').classList.add('hidden');
-      document.getElementById('modalFirebase').classList.add('hidden');
       document.getElementById('modalEditRecipe').classList.add('hidden');
       document.getElementById('modalNewRecipe').classList.add('hidden');
       document.getElementById('modalConverter').classList.add('hidden');
@@ -2789,13 +2783,6 @@ self.addEventListener('fetch', (e) => {
       loadRecipesFromStorage();
       renderCategoryFilters();
       renderCatalog();
-      setupFirebaseDownloads();
-
-      // Recuperar URL guardada de Sheet si existe
-      const savedUrl = localStorage.getItem(STORAGE_KEY_SHEET_URL);
-      if (savedUrl) {
-        document.getElementById('sheetUrlInput').value = savedUrl;
-      }
 
       // Buscador instantáneo
       const searchInput = document.getElementById('searchInput');
@@ -2866,34 +2853,13 @@ self.addEventListener('fetch', (e) => {
       // Wake Lock
       document.getElementById('btnWakeLock').addEventListener('click', toggleWakeLock);
 
-      // Modales Sync & Firebase
-      document.getElementById('btnOpenSync').addEventListener('click', () => {
-        closeAllModals();
-        document.getElementById('modalSyncSheet').classList.remove('hidden');
-      });
-      document.getElementById('btnOpenFirebase').addEventListener('click', () => {
-        closeAllModals();
-        document.getElementById('modalFirebase').classList.remove('hidden');
-      });
-
-      document.getElementById('btnFetchSheetData').addEventListener('click', syncFromGoogleSheet);
-      document.getElementById('btnRestoreDefaultData').addEventListener('click', () => {
-        state.recipes = JSON.parse(JSON.stringify(DEFAULT_RECIPES));
-        localStorage.removeItem(STORAGE_KEY_RECIPES);
-        localStorage.removeItem(STORAGE_KEY_SHEET_URL);
-        document.getElementById('sheetUrlInput').value = '';
-        document.getElementById('dataSourceBadge').innerHTML =
-          '<span class="w-2 h-2 rounded-full bg-emerald-600"></span> Base ILABROK v2.0';
-        closeAllModals();
-        renderCatalog();
-        showToast('Base estandarizada de 9 recetas restaurada', 'success');
-      });
+      // Modales backdrop click
 
       // Cerrar modales
       document.querySelectorAll('.close-modal').forEach(btn => {
         btn.addEventListener('click', closeAllModals);
       });
-      ['modalReverseScale', 'modalSyncSheet', 'modalFirebase', 'modalEditRecipe', 'modalNewRecipe', 'modalConverter', 'modalCookMode', 'modalSubstitutes', 'modalWorkshop', 'modalToolsMenu'].forEach(id => {
+      ['modalReverseScale', 'modalEditRecipe', 'modalNewRecipe', 'modalConverter', 'modalCookMode', 'modalSubstitutes', 'modalWorkshop', 'modalToolsMenu'].forEach(id => {
         document.getElementById(id).addEventListener('click', (e) => {
           if (e.target.id === id) closeAllModals();
         });
