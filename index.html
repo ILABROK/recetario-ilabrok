@@ -555,6 +555,19 @@
             <span id="liveYield" class="block font-display font-bold text-sm sm:text-base text-cafe-ink mt-1 leading-snug">-</span>
           </div>
         </div>
+
+        <!-- Escalar por peso total deseado -->
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-crema-soft rounded-2xl p-3 border border-durazno">
+          <label for="targetWeightInput" class="text-xs font-bold text-terracota">⚖️ Peso total deseado (g):</label>
+          <div class="flex items-center gap-1.5">
+            <input id="targetWeightInput" type="number" inputmode="decimal" min="10" step="50" placeholder="Ej. 2500"
+              class="w-28 text-right px-2.5 py-1.5 rounded-xl bg-white border border-cafe-border font-display font-bold text-sm text-terracota focus:outline-none focus:ring-2 focus:ring-terracota" />
+            <button id="btnApplyTargetWeight" type="button"
+              class="px-3 py-1.5 rounded-xl bg-terracota text-white text-xs font-bold hover:bg-terracota-dark active:scale-95 transition">
+              Calcular
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Panel de Moldes y Recipientes -->
@@ -1987,6 +2000,11 @@
         document.getElementById('liveYield').textContent = `${recipe.yieldBase} × ${formatNumber(factor)}`;
       }
 
+      // Calcular Porcentaje Panadero si la receta tiene Harina
+      const flourBaseQty = recipe.ingredients.reduce((sum, item) => {
+        return item.name.toLowerCase().includes('harina') && item.inNetWeight ? sum + item.qty : sum;
+      }, 0);
+
       // Renderizar lista de ingredientes con checkboxes y botón de báscula inversa
       const ingList = document.getElementById('ingredientsList');
       ingList.innerHTML = recipe.ingredients.map((item, idx) => {
@@ -1998,6 +2016,14 @@
         if (item.name === 'Huevo' && item.unit === 'gramo') {
           const approxPieces = Math.round((scaledQty / 50) * 10) / 10;
           extraNote = `equiv. ~${formatNumber(approxPieces)} pza`;
+        }
+
+        // Porcentaje panadero (respecto a la harina = 100%)
+        let bakerBadge = '';
+        if (flourBaseQty > 0 && (item.inNetWeight || item.netWeightGrams)) {
+          const itemBaseGrams = item.netWeightGrams || item.qty;
+          const pct = Math.round((itemBaseGrams / flourBaseQty) * 1000) / 10;
+          bakerBadge = `<span class="ml-1.5 inline-block px-1.5 py-0.5 rounded-md bg-durazno-light text-terracota text-[10px] font-bold">${pct}%</span>`;
         }
 
         return `
@@ -2012,7 +2038,7 @@
                 ${isChecked ? '✓' : ''}
               </span>
               <div class="${isChecked ? 'line-through opacity-50' : ''} transition">
-                <span class="font-semibold text-sm sm:text-base text-cafe-ink">${escapeHtml(item.name)}</span>
+                <span class="font-semibold text-sm sm:text-base text-cafe-ink">${escapeHtml(item.name)}</span>${bakerBadge}
                 ${extraNote ? `<span class="block text-[11px] text-cafe-muted">${escapeHtml(extraNote)}</span>` : ''}
               </div>
             </button>
@@ -2824,6 +2850,24 @@ self.addEventListener('fetch', (e) => {
         state.multiplier = val;
         document.getElementById('multiplierInput').value = val;
         updateScaledRecipeView();
+      });
+
+      // Escalar por peso total deseado
+      function applyTargetWeight() {
+        const recipe = state.recipes.find(r => r.id === state.currentRecipeId);
+        if (!recipe) return;
+        const targetG = parseFloat(document.getElementById('targetWeightInput').value);
+        const baseG = getRecipeBaseVolumeMl(recipe);
+        if (!isNaN(targetG) && targetG > 0 && baseG > 0) {
+          setMultiplier(targetG / baseG);
+          showToast(`Receta escalada a ${formatNumber(targetG)} g totales`, 'success');
+        } else {
+          showToast('Ingresa un peso en gramos válido', 'warn');
+        }
+      }
+      document.getElementById('btnApplyTargetWeight').addEventListener('click', applyTargetWeight);
+      document.getElementById('targetWeightInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') applyTargetWeight();
       });
 
       // Acciones en vista de receta
