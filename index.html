@@ -1,0 +1,2924 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#8B5023" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Recetario ILABROK - Taller Culinario con calculadora de escalado dinámico, modo cocina y sincronización con Google Sheets." />
+  <title>Recetario ILABROK - Taller Culinario</title>
+  <link rel="manifest" href="/manifest.json" />
+
+  <!-- Tipografías Montserrat e Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- MODAL 5: NUEVA RECETA -->
+  <div id="modalNewRecipe" class="hidden fixed inset-0 z-50 bg-cafe-ink/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-2xl rounded-3xl p-6 shadow-2xl border border-cafe-border space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-terracota">Catálogo Personal</span>
+          <h3 class="font-display font-extrabold text-lg text-cafe-ink mt-0.5">Crear Nueva Receta</h3>
+        </div>
+        <button type="button" aria-label="Cerrar modal" class="close-modal p-2 rounded-xl bg-crema text-cafe-muted hover:text-cafe-ink">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="newRecTitle" class="block text-xs font-bold text-cafe-ink uppercase mb-1">Nombre de la receta</label>
+          <input id="newRecTitle" type="text" placeholder="Ej. Brownies de Nuez"
+            class="w-full px-3 py-2 rounded-xl bg-crema border border-cafe-border text-sm font-semibold text-cafe-ink" />
+        </div>
+        <div>
+          <label for="newRecCategory" class="block text-xs font-bold text-cafe-ink uppercase mb-1">Categoría</label>
+          <select id="newRecCategory" class="w-full px-3 py-2 rounded-xl bg-crema border border-cafe-border text-sm font-semibold text-cafe-ink">
+            <option value="Panadería">Panadería</option>
+            <option value="Postres">Postres</option>
+            <option value="Bebidas">Bebidas</option>
+            <option value="Bases">Bases</option>
+          </select>
+        </div>
+        <div>
+          <label for="newRecTemp" class="block text-xs font-bold text-cafe-ink uppercase mb-1">Temperatura</label>
+          <input id="newRecTemp" type="text" value="180°C"
+            class="w-full px-3 py-2 rounded-xl bg-crema border border-cafe-border text-sm text-cafe-ink" />
+        </div>
+        <div>
+          <label for="newRecTimerMin" class="block text-xs font-bold text-cafe-ink uppercase mb-1">Timer predefinido (min)</label>
+          <input id="newRecTimerMin" type="number" min="1" value="30"
+            class="w-full px-3 py-2 rounded-xl bg-crema border border-cafe-border text-sm font-bold text-terracota" />
+        </div>
+        <div>
+          <label for="newRecYield" class="block text-xs font-bold text-cafe-ink uppercase mb-1">Rendimiento base (texto)</label>
+          <input id="newRecYield" type="text" placeholder="Ej. 12 porciones"
+            class="w-full px-3 py-2 rounded-xl bg-crema border border-cafe-border text-sm text-cafe-ink" />
+        </div>
+        <div>
+          <label for="newRecEquipment" class="block text-xs font-bold text-cafe-ink uppercase mb-1">Equipo / Molde</label>
+          <input id="newRecEquipment" type="text" placeholder="Ej. Molde cuadrado 20 cm"
+            class="w-full px-3 py-2 rounded-xl bg-crema border border-cafe-border text-sm text-cafe-ink" />
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-cafe-ink uppercase">Ingredientes (Base 1x)</span>
+          <button id="btnAddNewRecIng" type="button" class="px-3 py-1.5 rounded-xl bg-durazno-light border border-durazno text-xs font-bold text-terracota">+ Agregar</button>
+        </div>
+        <div id="newRecIngredientsContainer" class="space-y-2"></div>
+      </div>
+
+      <div>
+        <label for="newRecSteps" class="block text-xs font-bold text-cafe-ink uppercase mb-1">Procedimiento (un paso por línea)</label>
+        <textarea id="newRecSteps" rows="3" placeholder="1. Precalentar el horno...&#10;2. Mezclar ingredientes secos..."
+          class="w-full px-3 py-2 rounded-xl bg-crema border border-cafe-border text-xs text-cafe-ink"></textarea>
+      </div>
+
+      <div class="flex gap-2 pt-2 border-t border-cafe-border">
+        <button type="button" class="close-modal flex-1 py-3 rounded-xl bg-crema text-cafe-ink font-semibold text-sm">Cancelar</button>
+        <button id="btnSaveNewRecipe" type="button" class="flex-1 py-3 rounded-xl bg-terracota text-white font-bold text-sm shadow-sm hover:bg-terracota-dark">Crear Receta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: CONVERSOR RÁPIDO DE COCINA -->
+  <div id="modalConverter" class="hidden fixed inset-0 z-50 bg-cafe-ink/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-cafe-border space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-terracota">Utilidad de Taller</span>
+          <h3 class="font-display font-extrabold text-lg text-cafe-ink mt-0.5">Conversor Rápido</h3>
+        </div>
+        <button type="button" aria-label="Cerrar modal" class="close-modal p-2 rounded-xl bg-crema text-cafe-muted hover:text-cafe-ink">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <select id="convType" class="w-full px-3 py-2.5 rounded-xl bg-crema border border-cafe-border text-sm font-bold text-cafe-ink">
+          <option value="c2f">°C → °F (Temperatura horno)</option>
+          <option value="f2c">°F → °C (Temperatura horno)</option>
+          <option value="cup2ml">Tazas → ml (240 ml/taza)</option>
+          <option value="oz2g">Onzas (oz) → Gramos (g)</option>
+          <option value="g2oz">Gramos (g) → Onzas (oz)</option>
+        </select>
+
+        <div class="flex items-center gap-2">
+          <input id="convInput" type="number" step="any" value="180"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-crema border border-cafe-border font-display font-bold text-lg text-terracota" />
+          <span class="font-bold text-cafe-muted">=</span>
+          <div id="convResult" class="w-full px-3.5 py-2.5 rounded-xl bg-durazno-light border border-durazno font-display font-extrabold text-lg text-terracota text-center">
+            356 °F
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 7: MODO COCINA PANTALLA COMPLETA -->
+  <div id="modalCookMode" class="hidden fixed inset-0 z-50 bg-cafe-ink text-crema flex flex-col justify-between p-6 sm:p-10">
+    <div class="flex items-center justify-between gap-3">
+      <div>
+        <span id="cookModeRecipeTitle" class="text-xs font-bold uppercase tracking-wider text-durazno">Receta</span>
+        <h3 id="cookModeStepCounter" class="font-display font-extrabold text-lg text-white">Paso 1 de 5</h3>
+      </div>
+      <button type="button" aria-label="Salir del modo cocina" class="close-modal px-4 py-2 rounded-xl bg-white/10 text-white font-bold text-sm hover:bg-white/20">✕ Salir</button>
+    </div>
+
+    <div class="my-auto max-w-2xl mx-auto text-center space-y-6">
+      <p id="cookModeStepText" class="font-display font-bold text-xl sm:text-3xl leading-relaxed text-white"></p>
+    </div>
+
+    <div class="flex items-center justify-between gap-3 max-w-xl mx-auto w-full">
+      <button id="btnCookPrev" type="button" class="flex-1 py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-base transition active:scale-95">⬅ Anterior</button>
+      <button id="btnCookNext" type="button" class="flex-1 py-4 rounded-2xl bg-terracota hover:bg-terracota-light text-white font-bold text-base transition active:scale-95">Siguiente ➡</button>
+    </div>
+  </div>
+
+  <!-- MODAL 8: GUÍA DE SUSTITUTOS -->
+  <div id="modalSubstitutes" class="hidden fixed inset-0 z-50 bg-cafe-ink/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-3xl p-6 shadow-2xl border border-cafe-border space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-terracota">Equivalencias de Cocina</span>
+          <h3 class="font-display font-extrabold text-lg text-cafe-ink mt-0.5">Guía Rápida de Sustitutos</h3>
+        </div>
+        <button type="button" aria-label="Cerrar modal" class="close-modal p-2 rounded-xl bg-crema text-cafe-muted hover:text-cafe-ink">✕</button>
+      </div>
+      <ul class="space-y-2.5 text-xs sm:text-sm text-cafe-ink">
+        <li class="p-3 rounded-2xl bg-crema border border-cafe-border"><strong>1 cdita Polvo para hornear (Royal):</strong> ¼ cdita bicarbonato + ½ cdita cremor tártaro (o 1 cdita jugo de limón/vinagre).</li>
+        <li class="p-3 rounded-2xl bg-crema border border-cafe-border"><strong>1 taza Buttermilk:</strong> 1 taza de leche + 1 cda de jugo de limón o vinagre blanco (reposar 10 min).</li>
+        <li class="p-3 rounded-2xl bg-crema border border-cafe-border"><strong>100 g Mantequilla (en bizcochos):</strong> 80-85 ml de aceite vegetal neutro.</li>
+        <li class="p-3 rounded-2xl bg-crema border border-cafe-border"><strong>1 Huevo (50 g) en repostería:</strong> 60 g de puré de manzana/plátano o 1 cda linaza molida + 3 cdas agua.</li>
+        <li class="p-3 rounded-2xl bg-crema border border-cafe-border"><strong>100 g Fécula de maíz:</strong> 100 g de harina de trigo (queda menos quebradizo en galletas).</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- MODAL 9: DESPENSA E HISTORIAL DE PRODUCCIÓN -->
+  <div id="modalWorkshop" class="hidden fixed inset-0 z-50 bg-cafe-ink/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-2xl rounded-3xl p-6 shadow-2xl border border-cafe-border space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-terracota">Control del Taller</span>
+          <h3 class="font-display font-extrabold text-lg text-cafe-ink mt-0.5">Despensa e Historial</h3>
+        </div>
+        <button type="button" aria-label="Cerrar modal" class="close-modal p-2 rounded-xl bg-crema text-cafe-muted hover:text-cafe-ink">✕</button>
+      </div>
+
+      <div class="space-y-2">
+        <h4 class="font-display font-bold text-sm text-terracota">📦 Despensa (Stock rápido)</h4>
+        <div class="flex gap-2">
+          <input id="stockNameInput" type="text" placeholder="Ingrediente (ej. Harina)" class="flex-1 px-3 py-2 rounded-xl bg-crema border border-cafe-border text-xs font-semibold text-cafe-ink" />
+          <input id="stockQtyInput" type="text" placeholder="Cant. (ej. 5 kg)" class="w-28 px-3 py-2 rounded-xl bg-crema border border-cafe-border text-xs font-bold text-terracota" />
+          <button id="btnAddStock" type="button" class="px-3 py-2 rounded-xl bg-terracota text-white text-xs font-bold">+ Guardar</button>
+        </div>
+        <div id="stockListContainer" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+      </div>
+
+      <div class="space-y-2 pt-3 border-t border-cafe-border">
+        <div class="flex items-center justify-between">
+          <h4 class="font-display font-bold text-sm text-terracota">📋 Historial de Lotes Producidos</h4>
+          <button id="btnClearHistory" type="button" class="text-[11px] font-semibold text-cafe-muted hover:text-red-600">Limpiar historial</button>
+        </div>
+        <div id="historyListContainer" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            terracota: {
+              DEFAULT: '#8B5023',
+              dark: '#6C3C18',
+              light: '#A86432',
+            },
+            crema: {
+              DEFAULT: '#FFF8F5',
+              card: '#FFFFFF',
+              soft: '#FDF1EB',
+            },
+            durazno: {
+              DEFAULT: '#FFDCC7',
+              light: '#FFEBE0',
+              dark: '#F4C2A6',
+            },
+            cafe: {
+              ink: '#2D1B10',
+              muted: '#6E5546',
+              border: '#EAD6C9',
+            }
+          },
+          fontFamily: {
+            display: ['Montserrat', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+          },
+          boxShadow: {
+            warm: '0 8px 24px -4px rgba(139, 80, 35, 0.10)',
+            floating: '0 12px 32px -4px rgba(45, 27, 16, 0.25)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Tone.js para alerta sonora limpia del temporizador sin archivos externos -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <style>
+    body {
+      background-color: #FFF8F5;
+      color: #2D1B10;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Montserrat', sans-serif;
+    }
+    /* Ocultar barra de scroll en filtros horizontales */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Estilo personalizado de slider terracota */
+    input[type="range"].terracota-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].terracota-slider::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #FFDCC7;
+    }
+    input[type="range"].terracota-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #8B5023;
+      border: 3px solid #FFF8F5;
+      box-shadow: 0 2px 6px rgba(45, 27, 16, 0.35);
+      margin-top: -8px;
+    }
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+    .timer-ringing {
+      animation: pulseSoft 0.8s infinite ease-in-out;
+    }
+    html.dark-mode body {
+      background-color: #1A120E !important;
+      color: #F5EBE4 !important;
+    }
+    html.dark-mode .bg-white {
+      background-color: #261B15 !important;
+      color: #F5EBE4 !important;
+    }
+    html.dark-mode .bg-crema {
+      background-color: #1F1510 !important;
+    }
+    html.dark-mode .bg-crema-soft {
+      background-color: #2D2019 !important;
+    }
+    html.dark-mode .text-cafe-ink {
+      color: #F5EBE4 !important;
+    }
+    html.dark-mode .text-cafe-muted {
+      color: #C4ACA0 !important;
+    }
+    html.dark-mode .border-cafe-border {
+      border-color: #3E2D23 !important;
+    }
+    @media print {
+      header, #floatingTimerBar, #toastContainer, #viewCatalog, #moldsPanel, #costPanel, .no-print {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF !important;
+        padding-bottom: 0 !important;
+      }
+      #viewDetail {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-durazno selection:text-cafe-ink pb-24">
+
+  <!-- Barra de navegación superior -->
+  <header class="sticky top-0 z-30 bg-terracota text-white shadow-md">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <button id="btnHome" type="button" class="flex items-center gap-2.5 text-left focus:outline-none group">
+        <div class="w-10 h-10 rounded-2xl bg-durazno text-terracota flex items-center justify-center shadow-sm group-active:scale-95 transition">
+          <!-- Icono artesanal SVG -->
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+          </svg>
+        </div>
+        <div>
+          <span class="block font-display font-extrabold text-base sm:text-lg tracking-tight leading-tight">Recetario ILABROK</span>
+          <span class="block text-[11px] text-durazno font-medium tracking-wide uppercase">Taller Culinario</span>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Botón Modo Oscuro -->
+        <button id="btnToggleDark" type="button" title="Alternar modo oscuro" aria-label="Alternar modo oscuro"
+          class="p-2.5 rounded-xl bg-terracota-dark/70 hover:bg-terracota-dark border border-white/15 text-xs font-semibold transition active:scale-95">
+          🌙
+        </button>
+
+        <!-- Botón Sustitutos -->
+        <button id="btnOpenSubstitutes" type="button" title="Guía de sustitutos"
+          class="p-2.5 rounded-xl bg-terracota-dark/70 hover:bg-terracota-dark border border-white/15 text-xs font-semibold flex items-center gap-1 transition active:scale-95">
+          <span>🔁</span>
+          <span class="hidden lg:inline">Sustitutos</span>
+        </button>
+
+        <!-- Botón Despensa e Historial -->
+        <button id="btnOpenWorkshop" type="button" title="Despensa e Historial de producción"
+          class="p-2.5 rounded-xl bg-terracota-dark/70 hover:bg-terracota-dark border border-white/15 text-xs font-semibold flex items-center gap-1 transition active:scale-95">
+          <span>📦</span>
+          <span class="hidden lg:inline">Taller</span>
+        </button>
+
+        <!-- Botón Conversor -->
+        <button id="btnOpenConverter" type="button" title="Conversor de medidas y temperatura"
+          class="p-2.5 rounded-xl bg-terracota-dark/70 hover:bg-terracota-dark border border-white/15 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
+          <span>🔄</span>
+          <span class="hidden md:inline">Conversor</span>
+        </button>
+
+        <!-- Botón Wake Lock (Mantener pantalla encendida) -->
+        <button id="btnWakeLock" type="button" title="Mantener pantalla encendida"
+          class="p-2.5 rounded-xl bg-terracota-dark/70 hover:bg-terracota-dark border border-white/15 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
+          <svg id="wakeLockIcon" class="w-4 h-4 text-durazno" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <span id="wakeLockLabel" class="hidden sm:inline">Pantalla Activa</span>
+        </button>
+
+        <!-- Botón Sincronizar Google Sheet -->
+        <button id="btnOpenSync" type="button" title="Sincronizar Google Sheet"
+          class="p-2.5 rounded-xl bg-terracota-dark/70 hover:bg-terracota-dark border border-white/15 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
+          <svg class="w-4 h-4 text-durazno" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span class="hidden md:inline">Google Sheet</span>
+        </button>
+
+        <!-- Botón Deploy Firebase -->
+        <button id="btnOpenFirebase" type="button" title="Archivos para Firebase Hosting"
+          class="p-2.5 rounded-xl bg-durazno text-terracota font-bold text-xs flex items-center gap-1.5 shadow-sm hover:bg-durazno-light transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span class="hidden sm:inline">Firebase</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast / Mensaje de notificación no intrusivo -->
+  <div id="toastContainer" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-[92%] max-w-md"></div>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 pt-4">
+
+    <!-- VISTA 1: CATÁLOGO DE RECETAS -->
+    <section id="viewCatalog" class="space-y-4">
+      <!-- Buscador y estado de datos -->
+      <div class="bg-white rounded-2xl p-3.5 shadow-warm border border-cafe-border space-y-3">
+        <div class="relative">
+          <svg class="w-5 h-5 text-cafe-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+          </svg>
+          <input id="searchInput" type="search" placeholder="Buscar receta o ingrediente (ej. chocolate, canela, grenetina)..."
+            class="w-full pl-11 pr-10 py-3 rounded-xl bg-crema border border-cafe-border text-sm text-cafe-ink placeholder:text-cafe-muted/70 focus:outline-none focus:ring-2 focus:ring-terracota" />
+          <button id="btnClearSearch" type="button" aria-label="Limpiar búsqueda" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-cafe-muted hover:text-terracota p-1">
+            ✕
+          </button>
+        </div>
+
+        <!-- Filtros por categoría -->
+        <div id="categoryFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          <!-- Se llenan dinámicamente -->
+        </div>
+      </div>
+
+      <!-- Barra de info rápida y acciones de catálogo -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-cafe-muted px-1">
+        <span id="recipeCountLabel" class="font-medium">Mostrando 9 recetas estandarizadas</span>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="btnExportBackup" type="button" class="px-2.5 py-1 rounded-full bg-white border border-cafe-border text-cafe-ink font-semibold hover:border-terracota transition">⬇ Respaldo</button>
+          <label class="cursor-pointer px-2.5 py-1 rounded-full bg-white border border-cafe-border text-cafe-ink font-semibold hover:border-terracota transition">
+            ⬆ Importar
+            <input id="inputImportBackup" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+          <button id="btnNewRecipe" type="button" class="px-3 py-1 rounded-full bg-terracota text-white font-bold hover:bg-terracota-dark transition">+ Nueva Receta</button>
+          <span id="dataSourceBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-durazno-light text-terracota font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+            Base ILABROK v2.0
+          </span>
+        </div>
+      </div>
+
+      <!-- Grid de tarjetas de recetas -->
+      <div id="recipesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <!-- Tarjetas generadas por JS -->
+      </div>
+    </section>
+
+    <!-- VISTA 2: DETALLE DE RECETA Y CALCULADORA -->
+    <section id="viewDetail" class="hidden space-y-4">
+      <!-- Botón regresar + acciones superiores -->
+      <div class="no-print flex flex-wrap items-center justify-between gap-2">
+        <button id="btnBackToCatalog" type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white border border-cafe-border text-sm font-semibold text-terracota shadow-sm hover:bg-crema-soft active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          Todas las recetas
+        </button>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnOpenCookMode" type="button"
+            class="px-3 py-2.5 rounded-xl bg-cafe-ink text-durazno text-xs font-bold hover:opacity-90 active:scale-95 transition">
+            👨‍🍳 Modo Cocina
+          </button>
+          <button id="btnLogBatch" type="button" title="Registrar lote en historial"
+            class="px-3 py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800 active:scale-95 transition">
+            ✅ Lote hecho
+          </button>
+          <button id="btnOpenEditRecipe" type="button"
+            class="px-3 py-2.5 rounded-xl bg-durazno-light border border-durazno text-xs font-bold text-terracota hover:bg-durazno active:scale-95 transition">
+            ✏️ Editar
+          </button>
+          <button id="btnResetChecks" type="button"
+            class="px-3 py-2.5 rounded-xl bg-white border border-cafe-border text-xs font-semibold text-cafe-muted hover:text-terracota active:scale-95 transition">
+            Limpiar marcas
+          </button>
+          <button id="btnPrintRecipe" type="button" title="Imprimir o guardar PDF"
+            class="px-3 py-2.5 rounded-xl bg-white border border-cafe-border text-xs font-semibold text-cafe-ink hover:border-terracota active:scale-95 transition">
+            🖨️ Imprimir
+          </button>
+          <button id="btnCopyShoppingList" type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-terracota text-white text-xs sm:text-sm font-semibold shadow-sm hover:bg-terracota-dark active:scale-95 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+            </svg>
+            Copiar lista
+          </button>
+        </div>
+      </div>
+
+      <!-- Cabecera técnica de la receta -->
+      <div id="detailHeaderCard" class="bg-white rounded-3xl p-5 shadow-warm border border-cafe-border space-y-4">
+        <!-- Se inyecta dinámicamente -->
+      </div>
+
+      <!-- Panel de Calculadora Dinámica de Escalado -->
+      <div class="bg-white rounded-3xl p-5 shadow-warm border-2 border-durazno space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-display font-bold text-base sm:text-lg text-cafe-ink flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-durazno text-terracota flex items-center justify-center text-sm">⚖️</span>
+              Calculadora de Escalado
+            </h2>
+            <p class="text-xs text-cafe-muted mt-0.5">Ajusta el multiplicador o toca la báscula de cualquier ingrediente</p>
+          </div>
+          <div class="flex items-center gap-2 bg-crema-soft px-3 py-1.5 rounded-2xl border border-durazno">
+            <label for="multiplierInput" class="text-xs font-bold text-terracota uppercase">Factor:</label>
+            <input id="multiplierInput" type="number" step="0.05" min="0.05" max="50" value="1"
+              class="w-20 text-right font-display font-extrabold text-lg text-terracota bg-white rounded-xl px-2 py-1 border border-cafe-border focus:outline-none focus:ring-2 focus:ring-terracota" />
+            <span class="font-display font-bold text-sm text-terracota">x</span>
+          </div>
+        </div>
+
+        <!-- Botones rápidos de escala (incluye presets propios de la receta) -->
+        <div id="presetButtonsContainer" class="flex flex-wrap gap-2">
+          <!-- Botones generados por JS -->
+        </div>
+
+        <!-- Slider táctil -->
+        <div class="pt-1">
+          <input id="multiplierSlider" type="range" min="0.25" max="4" step="0.05" value="1" class="w-full terracota-slider" />
+          <div class="flex justify-between text-[11px] font-medium text-cafe-muted mt-1 px-0.5">
+            <span>0.25x (Cuarto)</span>
+            <span>1x (Base)</span>
+            <span>2x (Doble)</span>
+            <span>4x</span>
+          </div>
+        </div>
+
+        <!-- Resumen en vivo: Peso Neto Total y Rendimiento Escalado -->
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <div class="bg-crema rounded-2xl p-3 border border-cafe-border">
+            <span class="block text-[11px] font-semibold uppercase tracking-wider text-cafe-muted">Peso Neto Estimado</span>
+            <span id="liveNetWeight" class="block font-display font-extrabold text-lg sm:text-xl text-terracota mt-0.5">0 g</span>
+            <span id="liveNetWeightKg" class="block text-xs text-cafe-muted">0.00 kg</span>
+          </div>
+          <div class="bg-crema rounded-2xl p-3 border border-cafe-border">
+            <span class="block text-[11px] font-semibold uppercase tracking-wider text-cafe-muted">Rendimiento Ajustado</span>
+            <span id="liveYield" class="block font-display font-bold text-sm sm:text-base text-cafe-ink mt-1 leading-snug">-</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel de Moldes y Recipientes -->
+      <div id="moldsPanel" class="bg-white rounded-3xl p-5 shadow-warm border border-cafe-border space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-display font-bold text-base sm:text-lg text-cafe-ink flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-durazno text-terracota flex items-center justify-center text-sm">🧁</span>
+              Moldes y Recipientes
+            </h2>
+            <p class="text-xs text-cafe-muted mt-0.5">Elige un molde o calcula su capacidad para ajustar la mezcla</p>
+          </div>
+          <button id="btnToggleMoldCalc" type="button"
+            class="px-3 py-1.5 rounded-xl bg-crema-soft border border-durazno text-xs font-bold text-terracota hover:bg-durazno-light transition active:scale-95">
+            + Medir molde
+          </button>
+        </div>
+
+        <!-- Moldes guardados del taller -->
+        <div id="savedMoldsContainer" class="flex flex-wrap gap-2">
+          <!-- Generado por JS -->
+        </div>
+
+        <!-- Calculadora rápida de molde (oculta por defecto) -->
+        <div id="moldCalculatorBox" class="hidden bg-crema rounded-2xl p-4 border border-cafe-border space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-cafe-ink">Forma:</span>
+            <button type="button" data-mold-shape="capacity" class="mold-shape-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-terracota text-white">Capacidad (ml)</button>
+            <button type="button" data-mold-shape="round" class="mold-shape-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-cafe-muted border border-cafe-border">Redondo (cm)</button>
+            <button type="button" data-mold-shape="rect" class="mold-shape-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-cafe-muted border border-cafe-border">Rectangular (cm)</button>
+          </div>
+
+          <div id="moldInputsCapacity" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="moldCapMl" class="block text-[11px] font-semibold text-cafe-muted mb-1">Capacidad total del molde (ml)</label>
+              <input id="moldCapMl" type="number" min="1" step="10" placeholder="Ej. 1400"
+                class="w-full px-3 py-2 rounded-xl bg-white border border-cafe-border text-sm font-bold text-terracota focus:outline-none focus:ring-2 focus:ring-terracota" />
+            </div>
+            <div>
+              <label for="moldFillPct" class="block text-[11px] font-semibold text-cafe-muted mb-1">Nivel de llenado</label>
+              <select id="moldFillPct" class="w-full px-3 py-2 rounded-xl bg-white border border-cafe-border text-sm font-semibold text-cafe-ink focus:outline-none focus:ring-2 focus:ring-terracota">
+                <option value="1">100% (Gelatina / Líquidos)</option>
+                <option value="0.75">75% (Horneado / Pan)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="moldInputsRound" class="hidden grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="moldDiameter" class="block text-[11px] font-semibold text-cafe-muted mb-1">Diámetro (cm)</label>
+              <input id="moldDiameter" type="number" min="1" step="0.5" placeholder="Ej. 22"
+                class="w-full px-3 py-2 rounded-xl bg-white border border-cafe-border text-sm font-bold text-terracota focus:outline-none focus:ring-2 focus:ring-terracota" />
+            </div>
+            <div>
+              <label for="moldRoundHeight" class="block text-[11px] font-semibold text-cafe-muted mb-1">Alto (cm)</label>
+              <input id="moldRoundHeight" type="number" min="1" step="0.5" placeholder="Ej. 7"
+                class="w-full px-3 py-2 rounded-xl bg-white border border-cafe-border text-sm font-bold text-terracota focus:outline-none focus:ring-2 focus:ring-terracota" />
+            </div>
+          </div>
+
+          <div id="moldInputsRect" class="hidden grid grid-cols-3 gap-2">
+            <div>
+              <label for="moldLength" class="block text-[11px] font-semibold text-cafe-muted mb-1">Largo (cm)</label>
+              <input id="moldLength" type="number" min="1" step="0.5" placeholder="Ej. 25"
+                class="w-full px-3 py-2 rounded-xl bg-white border border-cafe-border text-sm font-bold text-terracota focus:outline-none focus:ring-2 focus:ring-terracota" />
+            </div>
+            <div>
+              <label for="moldWidth" class="block text-[11px] font-semibold text-cafe-muted mb-1">Ancho (cm)</label>
+              <input id="moldWidth" type="number" min="1" step="0.5" placeholder="Ej. 11"
+                class="w-full px-3 py-2 rounded-xl bg-white border border-cafe-border text-sm font-bold text-terracota focus:outline-none focus:ring-2 focus:ring-terracota" />
+            </div>
+            <div>
+              <label for="moldRectHeight" class="block text-[11px] font-semibold text-cafe-muted mb-1">Alto (cm)</label>
+              <input id="moldRectHeight" type="number" min="1" step="0.5" placeholder="Ej. 7"
+                class="w-full px-3 py-2 rounded-xl bg-white border border-cafe-border text-sm font-bold text-terracota focus:outline-none focus:ring-2 focus:ring-terracota" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-cafe-border/70">
+            <span id="moldCalcPreview" class="text-xs font-semibold text-cafe-muted">Ingresa la capacidad o medidas del molde</span>
+            <button id="btnApplyMoldCalc" type="button"
+              class="px-4 py-2 rounded-xl bg-terracota text-white text-xs font-bold shadow-sm hover:bg-terracota-dark active:scale-95 transition">
+              Aplicar a receta
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lista de Ingredientes interactiva (Modo Cocina) -->
+      <div class="bg-white rounded-3xl p-5 shadow-warm border border-cafe-border space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-display font-bold text-base sm:text-lg text-cafe-ink">Ingredientes</h3>
+          <span class="text-xs text-cafe-muted">Toca para marcar • ⚖️ para escalar</span>
+        </div>
+        <ul id="ingredientsList" class="divide-y divide-cafe-border/70">
+          <!-- Ingredientes renderizados por JS -->
+        </ul>
+      </div>
+
+      <!-- Procedimiento Paso a Paso + Tips Técnicos -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="md:col-span-2 bg-white rounded-3xl p-5 shadow-warm border border-cafe-border space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display font-bold text-base sm:text-lg text-cafe-ink">Procedimiento</h3>
+            <span class="text-xs text-cafe-muted">Toca cada paso al completarlo</span>
+          </div>
+          <ol id="stepsList" class="space-y-2.5">
+            <!-- Pasos renderizados por JS -->
+          </ol>
+        </div>
+
+        <div class="space-y-4">
+          <div class="bg-durazno-light/70 rounded-3xl p-5 border border-durazno space-y-3 h-fit">
+            <h3 class="font-display font-bold text-base text-terracota flex items-center gap-2">
+              <span>💡</span> Tips del Taller
+            </h3>
+            <p id="recipeTipsText" class="text-sm text-cafe-ink leading-relaxed"></p>
+          </div>
+
+          <!-- Notas personales / Bitácora -->
+          <div class="bg-white rounded-3xl p-5 shadow-warm border border-cafe-border space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display font-bold text-sm text-cafe-ink flex items-center gap-1.5">
+                <span>📝</span> Bitácora / Notas
+              </h3>
+              <span id="notesSavedBadge" class="text-[10px] font-semibold text-emerald-700 hidden">Guardado ✓</span>
+            </div>
+            <textarea id="recipePersonalNotes" rows="3" placeholder="Anota ajustes de tu horno, tiempos reales o resultados..."
+              class="w-full px-3 py-2 rounded-xl bg-crema border border-cafe-border text-xs text-cafe-ink placeholder:text-cafe-muted/70 focus:outline-none focus:ring-2 focus:ring-terracota"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calculadora de Costos y Precio de Venta -->
+      <div id="costPanel" class="bg-white rounded-3xl p-5 shadow-warm border border-cafe-border space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-display font-bold text-base sm:text-lg text-cafe-ink flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-durazno text-terracota flex items-center justify-center text-sm">💰</span>
+              Costos y Precio Sugerido
+            </h2>
+            <p class="text-xs text-cafe-muted mt-0.5">Ingresa el costo por unidad base (1 kg, 1 L o 1 pza) para calcular el lote</p>
+          </div>
+          <div class="flex items-center gap-2 bg-crema-soft px-3 py-1.5 rounded-xl border border-durazno">
+            <label for="costMarginInput" class="text-xs font-bold text-terracota">Margen %:</label>
+            <input id="costMarginInput" type="number" min="0" max="500" step="5" value="50"
+              class="w-16 text-right font-display font-bold text-sm text-terracota bg-white rounded-lg px-2 py-1 border border-cafe-border" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="bg-crema rounded-2xl p-3 border border-cafe-border">
+            <span class="block text-[10px] font-bold uppercase text-cafe-muted">Costo del Lote</span>
+            <span id="costTotalBatch" class="block font-display font-extrabold text-base sm:text-lg text-cafe-ink mt-0.5">$0.00</span>
+          </div>
+          <div class="bg-crema rounded-2xl p-3 border border-cafe-border">
+            <span class="block text-[10px] font-bold uppercase text-cafe-muted">Costo / Porción</span>
+            <span id="costPerUnit" class="block font-display font-extrabold text-base sm:text-lg text-terracota mt-0.5">$0.00</span>
+          </div>
+          <div class="bg-durazno-light/70 rounded-2xl p-3 border border-durazno">
+            <span class="block text-[10px] font-bold uppercase text-terracota">Precio Sugerido</span>
+            <span id="costSuggestedPrice" class="block font-display font-extrabold text-base sm:text-lg text-terracota-dark mt-0.5">$0.00</span>
+          </div>
+        </div>
+        <div id="costInputsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+          <!-- Generado por JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MINI TEMPORIZADOR FLOTANTE DE COCINA -->
+  <div id="floatingTimerBar" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-lg bg-cafe-ink text-white rounded-2xl px-4 py-2.5 shadow-floating border border-white/10 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-terracota flex items-center justify-center text-durazno shrink-0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <div>
+        <span class="block text-[10px] uppercase tracking-wider text-durazno font-semibold">Timer Cocina</span>
+        <span id="timerDisplay" class="font-display font-extrabold text-lg tracking-wider tabular-nums">00:00</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5">
+      <!-- Presets rápidos de tiempo -->
+      <button type="button" data-timer-min="5" class="timer-preset px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition">5m</button>
+      <button type="button" data-timer-min="15" class="timer-preset px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition">15m</button>
+      <button type="button" data-timer-min="75" class="timer-preset px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition">1:15h</button>
+
+      <!-- Play / Pause -->
+      <button id="btnTimerToggle" type="button" class="px-3 py-1.5 rounded-xl bg-terracota hover:bg-terracota-light text-white text-xs font-bold transition active:scale-95">
+        Iniciar
+      </button>
+      <!-- Reset -->
+      <button id="btnTimerReset" type="button" title="Reiniciar timer" aria-label="Reiniciar timer" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition">
+        ↺
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 1: ESCALAR POR INGREDIENTE DISPONIBLE (CALCULADORA INVERSA) -->
+  <div id="modalReverseScale" class="hidden fixed inset-0 z-50 bg-cafe-ink/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-cafe-border space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-terracota">Escalado Inverso</span>
+          <h3 id="reverseModalTitle" class="font-display font-extrabold text-lg text-cafe-ink mt-0.5">Calcular por ingrediente</h3>
+        </div>
+        <button type="button" aria-label="Cerrar modal" class="close-modal p-2 rounded-xl bg-crema text-cafe-muted hover:text-cafe-ink">✕</button>
+      </div>
+
+      <p id="reverseModalDesc" class="text-sm text-cafe-muted">
+        Escribe cuánto tienes disponible de este ingrediente y ajustaremos toda la receta automáticamente.
+      </p>
+
+      <div class="bg-crema rounded-2xl p-4 border border-cafe-border space-y-2">
+        <label for="reverseAvailableInput" class="block text-xs font-bold text-cafe-ink uppercase">Cantidad que tienes disponible:</label>
+        <div class="flex items-center gap-2">
+          <input id="reverseAvailableInput" type="number" step="any" min="0.01"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cafe-border font-display font-bold text-lg text-terracota focus:outline-none focus:ring-2 focus:ring-terracota" />
+          <span id="reverseUnitLabel" class="font-bold text-sm text-cafe-muted shrink-0">gramo</span>
+        </div>
+        <p id="reversePreviewRatio" class="text-xs text-terracota font-semibold pt-1">Nuevo multiplicador: 1.00x</p>
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button type="button" class="close-modal flex-1 py-3 rounded-xl bg-crema text-cafe-ink font-semibold text-sm">Cancelar</button>
+        <button id="btnApplyReverseScale" type="button" class="flex-1 py-3 rounded-xl bg-terracota text-white font-bold text-sm shadow-sm hover:bg-terracota-dark">Aplicar escala</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: SINCRONIZAR CON GOOGLE SHEETS -->
+  <div id="modalSyncSheet" class="hidden fixed inset-0 z-50 bg-cafe-ink/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-3xl p-6 shadow-2xl border border-cafe-border space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-terracota">Conexión Drive</span>
+          <h3 class="font-display font-extrabold text-lg text-cafe-ink mt-0.5">Sincronizar Google Sheet</h3>
+        </div>
+        <button type="button" aria-label="Cerrar modal" class="close-modal p-2 rounded-xl bg-crema text-cafe-muted hover:text-cafe-ink">✕</button>
+      </div>
+
+      <p class="text-xs sm:text-sm text-cafe-muted leading-relaxed">
+        La app incluye las <strong>9 recetas estandarizadas offline</strong> de <em>Recetas de Cocina - ILABROK</em>. Si deseas actualizar desde tu hoja publicada en Google Sheets (formato CSV o endpoint JSON de Apps Script), pega la URL aquí:
+      </p>
+
+      <div class="space-y-2">
+        <label for="sheetUrlInput" class="block text-xs font-bold text-cafe-ink uppercase">URL pública CSV / JSON del Sheet:</label>
+        <input id="sheetUrlInput" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-crema border border-cafe-border text-xs sm:text-sm text-cafe-ink focus:outline-none focus:ring-2 focus:ring-terracota" />
+      </div>
+
+      <div class="bg-crema-soft rounded-2xl p-3.5 border border-durazno text-xs text-cafe-ink space-y-1">
+        <p class="font-bold text-terracota">¿Cómo obtener el enlace en Google Sheets?</p>
+        <ol class="list-decimal list-inside space-y-1 text-cafe-muted">
+          <li>Abre <strong>Recetas de Cocina - ILABROK</strong> en Drive.</li>
+          <li>Ve a <em>Archivo → Compartir → Publicar en la web</em>.</li>
+          <li>Elige formato <strong>CSV</strong> o conecta tu Web App de Apps Script y pega el enlace arriba.</li>
+        </ol>
+      </div>
+
+      <div class="flex flex-wrap gap-2 pt-1">
+        <button id="btnRestoreDefaultData" type="button" class="px-4 py-2.5 rounded-xl bg-crema text-cafe-muted hover:text-cafe-ink font-semibold text-xs">
+          Restaurar base integrada
+        </button>
+        <button id="btnFetchSheetData" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-terracota text-white font-bold text-sm shadow-sm hover:bg-terracota-dark">
+          Sincronizar ahora
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: DEPLOY EN FIREBASE HOSTING -->
+  <div id="modalFirebase" class="hidden fixed inset-0 z-50 bg-cafe-ink/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-3xl p-6 shadow-2xl border border-cafe-border space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-terracota">Plan Spark $0 MXN</span>
+          <h3 class="font-display font-extrabold text-lg text-cafe-ink mt-0.5">Subir a Firebase Hosting</h3>
+        </div>
+        <button type="button" aria-label="Cerrar modal" class="close-modal p-2 rounded-xl bg-crema text-cafe-muted hover:text-cafe-ink">✕</button>
+      </div>
+
+      <p class="text-xs sm:text-sm text-cafe-muted leading-relaxed">
+        Descarga estos 3 archivos en una carpeta (por ejemplo <code class="bg-crema px-1.5 py-0.5 rounded text-terracota font-mono">recetario-ilabrok/</code>) y pídele a <strong>Antigravity</strong> o ejecuta en tu terminal:
+      </p>
+
+      <div class="bg-cafe-ink text-durazno rounded-2xl p-3.5 font-mono text-xs space-y-1 overflow-x-auto">
+        <div>1. npm install -g firebase-tools</div>
+        <div>2. firebase login &amp;&amp; firebase init hosting</div>
+        <div>3. firebase deploy --only hosting</div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <button id="btnDownloadIndex" type="button"
+          class="p-3 rounded-2xl bg-terracota text-white font-bold text-xs flex flex-col items-center justify-center gap-1 shadow-sm hover:bg-terracota-dark active:scale-95 transition">
+          <span>⬇ index.html</span>
+          <span class="text-[10px] font-normal text-durazno">App completa</span>
+        </button>
+        <button id="btnDownloadManifest" type="button"
+          class="p-3 rounded-2xl bg-crema-soft border border-durazno text-terracota font-bold text-xs flex flex-col items-center justify-center gap-1 hover:bg-durazno-light active:scale-95 transition">
+          <span>⬇ manifest.json</span>
+          <span class="text-[10px] font-normal text-cafe-muted">Ícono PWA</span>
+        </button>
+        <button id="btnDownloadSw" type="button"
+          class="p-3 rounded-2xl bg-crema-soft border border-durazno text-terracota font-bold text-xs flex flex-col items-center justify-center gap-1 hover:bg-durazno-light active:scale-95 transition">
+          <span>⬇ sw.js</span>
+          <span class="text-[10px] font-normal text-cafe-muted">Modo Offline</span>
+        </button>
+        <button id="btnDownloadFirebaseJson" type="button"
+          class="p-3 rounded-2xl bg-crema-soft border border-durazno text-terracota font-bold text-xs flex flex-col items-center justify-center gap-1 hover:bg-durazno-light active:scale-95 transition">
+          <span>⬇ firebase.json</span>
+          <span class="text-[10px] font-normal text-cafe-muted">Config Hosting</span>
+        </button>
+      </div>
+
+      <p class="text-[11px] text-cafe-muted text-center">
+        Al abrir la URL <code class="text-terracota">tu-proyecto.web.app</code> en Chrome en tu Galaxy S26 Ultra, toca <strong>"Agregar a la pantalla principal"</strong> para instalarla como app nativa.
+      </p>
+    </div>
+  </div>
+
+  <!-- MODAL 4: EDITAR INGREDIENTES Y TIEMPO PREDEFINIDO -->
+  <div id="modalEditRecipe" class="hidden fixed inset-0 z-50 bg-cafe-ink/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-2xl rounded-3xl p-6 shadow-2xl border border-cafe-border space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-terracota">Personalizar Receta</span>
+          <h3 id="editRecipeModalTitle" class="font-display font-extrabold text-lg text-cafe-ink mt-0.5">Editar ingredientes y tiempo</h3>
+        </div>
+        <button type="button" aria-label="Cerrar modal" class="close-modal p-2 rounded-xl bg-crema text-cafe-muted hover:text-cafe-ink">✕</button>
+      </div>
+
+      <!-- Tiempo predefinido del temporizador -->
+      <div class="bg-crema rounded-2xl p-4 border border-cafe-border grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="editDefaultTimerMin" class="block text-xs font-bold text-cafe-ink uppercase mb-1">Tiempo predefinido del Timer (min)</label>
+          <input id="editDefaultTimerMin" type="number" min="1" max="1440" step="1"
+            class="w-full px-3 py-2 rounded-xl bg-white border border-cafe-border font-display font-bold text-base text-terracota focus:outline-none focus:ring-2 focus:ring-terracota" />
+        </div>
+        <div>
+          <label for="editTimeLabel" class="block text-xs font-bold text-cafe-ink uppercase mb-1">Texto de tiempo de cocción</label>
+          <input id="editTimeLabel" type="text" placeholder="Ej. 45 min / 1:15 hrs"
+            class="w-full px-3 py-2 rounded-xl bg-white border border-cafe-border text-sm font-semibold text-cafe-ink focus:outline-none focus:ring-2 focus:ring-terracota" />
+        </div>
+      </div>
+
+      <!-- Lista editable de ingredientes -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-cafe-ink uppercase">Ingredientes (Base 1x)</span>
+          <button id="btnAddEditIngredient" type="button"
+            class="px-3 py-1.5 rounded-xl bg-durazno-light border border-durazno text-xs font-bold text-terracota hover:bg-durazno transition">
+            + Agregar ingrediente
+          </button>
+        </div>
+        <div id="editIngredientsContainer" class="space-y-2">
+          <!-- Filas generadas por JS -->
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-2 border-t border-cafe-border">
+        <button type="button" class="close-modal flex-1 py-3 rounded-xl bg-crema text-cafe-ink font-semibold text-sm">Cancelar</button>
+        <button id="btnSaveRecipeEdits" type="button" class="flex-1 py-3 rounded-xl bg-terracota text-white font-bold text-sm shadow-sm hover:bg-terracota-dark">Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: NUEVA RECETA -->
+  <div id="modalNewRecipe" class="hidden fixed inset-0 z-50 bg-cafe-ink/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-2xl rounded-3xl p-6 shadow-2xl border border-cafe-border space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-terracota">Catálogo Personal</span>
+          <h3 class="font-display font-extrabold text-lg text-cafe-ink mt-0.5">Crear Nueva Receta</h3>
+        </div>
+        <button type="button" aria-label="Cerrar modal" class="close-modal p-2 rounded-xl bg-crema text-cafe-muted hover:text-cafe-ink">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="newRecTitle" class="block text-xs font-bold text-cafe-ink uppercase mb-1">Nombre de la receta</label>
+          <input id="newRecTitle" type="text" placeholder="Ej. Brownies de Nuez"
+            class="w-full px-3 py-2 rounded-xl bg-crema border border-cafe-border text-sm font-semibold text-cafe-ink" />
+        </div>
+        <div>
+          <label for="newRecCategory" class="block text-xs font-bold text-cafe-ink uppercase mb-1">Categoría</label>
+          <select id="newRecCategory" class="w-full px-3 py-2 rounded-xl bg-crema border border-cafe-border text-sm font-semibold text-cafe-ink">
+            <option value="Panadería">Panadería</option>
+            <option value="Postres">Postres</option>
+            <option value="Bebidas">Bebidas</option>
+            <option value="Bases">Bases</option>
+          </select>
+        </div>
+        <div>
+          <label for="newRecTemp" class="block text-xs font-bold text-cafe-ink uppercase mb-1">Temperatura</label>
+          <input id="newRecTemp" type="text" value="180°C"
+            class="w-full px-3 py-2 rounded-xl bg-crema border border-cafe-border text-sm text-cafe-ink" />
+        </div>
+        <div>
+          <label for="newRecTimerMin" class="block text-xs font-bold text-cafe-ink uppercase mb-1">Timer predefinido (min)</label>
+          <input id="newRecTimerMin" type="number" min="1" value="30"
+            class="w-full px-3 py-2 rounded-xl bg-crema border border-cafe-border text-sm font-bold text-terracota" />
+        </div>
+        <div>
+          <label for="newRecYield" class="block text-xs font-bold text-cafe-ink uppercase mb-1">Rendimiento base (texto)</label>
+          <input id="newRecYield" type="text" placeholder="Ej. 12 porciones"
+            class="w-full px-3 py-2 rounded-xl bg-crema border border-cafe-border text-sm text-cafe-ink" />
+        </div>
+        <div>
+          <label for="newRecEquipment" class="block text-xs font-bold text-cafe-ink uppercase mb-1">Equipo / Molde</label>
+          <input id="newRecEquipment" type="text" placeholder="Ej. Molde cuadrado 20 cm"
+            class="w-full px-3 py-2 rounded-xl bg-crema border border-cafe-border text-sm text-cafe-ink" />
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-cafe-ink uppercase">Ingredientes (Base 1x)</span>
+          <button id="btnAddNewRecIng" type="button" class="px-3 py-1.5 rounded-xl bg-durazno-light border border-durazno text-xs font-bold text-terracota">+ Agregar</button>
+        </div>
+        <div id="newRecIngredientsContainer" class="space-y-2"></div>
+      </div>
+
+      <div>
+        <label for="newRecSteps" class="block text-xs font-bold text-cafe-ink uppercase mb-1">Procedimiento (un paso por línea)</label>
+        <textarea id="newRecSteps" rows="3" placeholder="1. Precalentar el horno...&#10;2. Mezclar ingredientes secos..."
+          class="w-full px-3 py-2 rounded-xl bg-crema border border-cafe-border text-xs text-cafe-ink"></textarea>
+      </div>
+
+      <div class="flex gap-2 pt-2 border-t border-cafe-border">
+        <button type="button" class="close-modal flex-1 py-3 rounded-xl bg-crema text-cafe-ink font-semibold text-sm">Cancelar</button>
+        <button id="btnSaveNewRecipe" type="button" class="flex-1 py-3 rounded-xl bg-terracota text-white font-bold text-sm shadow-sm hover:bg-terracota-dark">Crear Receta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: CONVERSOR RÁPIDO DE COCINA -->
+  <div id="modalConverter" class="hidden fixed inset-0 z-50 bg-cafe-ink/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-cafe-border space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-terracota">Utilidad de Taller</span>
+          <h3 class="font-display font-extrabold text-lg text-cafe-ink mt-0.5">Conversor Rápido</h3>
+        </div>
+        <button type="button" aria-label="Cerrar modal" class="close-modal p-2 rounded-xl bg-crema text-cafe-muted hover:text-cafe-ink">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <select id="convType" class="w-full px-3 py-2.5 rounded-xl bg-crema border border-cafe-border text-sm font-bold text-cafe-ink">
+          <option value="c2f">°C → °F (Temperatura horno)</option>
+          <option value="f2c">°F → °C (Temperatura horno)</option>
+          <option value="cup2ml">Tazas → ml (240 ml/taza)</option>
+          <option value="oz2g">Onzas (oz) → Gramos (g)</option>
+          <option value="g2oz">Gramos (g) → Onzas (oz)</option>
+        </select>
+
+        <div class="flex items-center gap-2">
+          <input id="convInput" type="number" step="any" value="180"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-crema border border-cafe-border font-display font-bold text-lg text-terracota" />
+          <span class="font-bold text-cafe-muted">=</span>
+          <div id="convResult" class="w-full px-3.5 py-2.5 rounded-xl bg-durazno-light border border-durazno font-display font-extrabold text-lg text-terracota text-center">
+            356 °F
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 7: MODO COCINA PANTALLA COMPLETA -->
+  <div id="modalCookMode" class="hidden fixed inset-0 z-50 bg-cafe-ink text-crema flex flex-col justify-between p-6 sm:p-10">
+    <div class="flex items-center justify-between gap-3">
+      <div>
+        <span id="cookModeRecipeTitle" class="text-xs font-bold uppercase tracking-wider text-durazno">Receta</span>
+        <h3 id="cookModeStepCounter" class="font-display font-extrabold text-lg text-white">Paso 1 de 5</h3>
+      </div>
+      <button type="button" aria-label="Salir del modo cocina" class="close-modal px-4 py-2 rounded-xl bg-white/10 text-white font-bold text-sm hover:bg-white/20">✕ Salir</button>
+    </div>
+
+    <div class="my-auto max-w-2xl mx-auto text-center space-y-6">
+      <p id="cookModeStepText" class="font-display font-bold text-xl sm:text-3xl leading-relaxed text-white"></p>
+    </div>
+
+    <div class="flex items-center justify-between gap-3 max-w-xl mx-auto w-full">
+      <button id="btnCookPrev" type="button" class="flex-1 py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-base transition active:scale-95">⬅ Anterior</button>
+      <button id="btnCookNext" type="button" class="flex-1 py-4 rounded-2xl bg-terracota hover:bg-terracota-light text-white font-bold text-base transition active:scale-95">Siguiente ➡</button>
+    </div>
+  </div>
+
+  <!-- MODAL 8: GUÍA DE SUSTITUTOS -->
+  <div id="modalSubstitutes" class="hidden fixed inset-0 z-50 bg-cafe-ink/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-3xl p-6 shadow-2xl border border-cafe-border space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-terracota">Equivalencias de Cocina</span>
+          <h3 class="font-display font-extrabold text-lg text-cafe-ink mt-0.5">Guía Rápida de Sustitutos</h3>
+        </div>
+        <button type="button" aria-label="Cerrar modal" class="close-modal p-2 rounded-xl bg-crema text-cafe-muted hover:text-cafe-ink">✕</button>
+      </div>
+      <ul class="space-y-2.5 text-xs sm:text-sm text-cafe-ink">
+        <li class="p-3 rounded-2xl bg-crema border border-cafe-border"><strong>1 cdita Polvo para hornear (Royal):</strong> ¼ cdita bicarbonato + ½ cdita cremor tártaro (o 1 cdita jugo de limón/vinagre).</li>
+        <li class="p-3 rounded-2xl bg-crema border border-cafe-border"><strong>1 taza Buttermilk:</strong> 1 taza de leche + 1 cda de jugo de limón o vinagre blanco (reposar 10 min).</li>
+        <li class="p-3 rounded-2xl bg-crema border border-cafe-border"><strong>100 g Mantequilla (en bizcochos):</strong> 80-85 ml de aceite vegetal neutro.</li>
+        <li class="p-3 rounded-2xl bg-crema border border-cafe-border"><strong>1 Huevo (50 g) en repostería:</strong> 60 g de puré de manzana/plátano o 1 cda linaza molida + 3 cdas agua.</li>
+        <li class="p-3 rounded-2xl bg-crema border border-cafe-border"><strong>100 g Fécula de maíz:</strong> 100 g de harina de trigo (queda menos quebradizo en galletas).</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- MODAL 9: DESPENSA E HISTORIAL DE PRODUCCIÓN -->
+  <div id="modalWorkshop" class="hidden fixed inset-0 z-50 bg-cafe-ink/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-2xl rounded-3xl p-6 shadow-2xl border border-cafe-border space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-terracota">Control del Taller</span>
+          <h3 class="font-display font-extrabold text-lg text-cafe-ink mt-0.5">Despensa e Historial</h3>
+        </div>
+        <button type="button" aria-label="Cerrar modal" class="close-modal p-2 rounded-xl bg-crema text-cafe-muted hover:text-cafe-ink">✕</button>
+      </div>
+
+      <div class="space-y-2">
+        <h4 class="font-display font-bold text-sm text-terracota">📦 Despensa (Stock rápido)</h4>
+        <div class="flex gap-2">
+          <input id="stockNameInput" type="text" placeholder="Ingrediente (ej. Harina)" class="flex-1 px-3 py-2 rounded-xl bg-crema border border-cafe-border text-xs font-semibold text-cafe-ink" />
+          <input id="stockQtyInput" type="text" placeholder="Cant. (ej. 5 kg)" class="w-28 px-3 py-2 rounded-xl bg-crema border border-cafe-border text-xs font-bold text-terracota" />
+          <button id="btnAddStock" type="button" class="px-3 py-2 rounded-xl bg-terracota text-white text-xs font-bold">+ Guardar</button>
+        </div>
+        <div id="stockListContainer" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+      </div>
+
+      <div class="space-y-2 pt-3 border-t border-cafe-border">
+        <div class="flex items-center justify-between">
+          <h4 class="font-display font-bold text-sm text-terracota">📋 Historial de Lotes Producidos</h4>
+          <button id="btnClearHistory" type="button" class="text-[11px] font-semibold text-cafe-muted hover:text-red-600">Limpiar historial</button>
+        </div>
+        <div id="historyListContainer" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. BASE DE DATOS ESTANDARIZADA (9 RECETAS DE "RECETAS DE COCINA - ILABROK")
+     *************************************************************************/
+    const DEFAULT_RECIPES = [
+      {
+        id: 'pan-mantequilla',
+        title: 'Pan de Mantequilla',
+        category: 'Panadería',
+        categoryLabel: 'Repostería / Panadería',
+        yieldBase: '3-4 panes (~3.8 kg)',
+        yieldUnits: 3.5,
+        yieldUnitName: 'panes',
+        temp: '180°C',
+        time: '1:15 hrs',
+        defaultTimerMin: 75,
+        equipment: '3-4 moldes de panqué rectangular',
+        presets: [
+          { label: '0.25x (250g Harina)', factor: 0.25 },
+          { label: '0.33x (333g Harina)', factor: 0.333 },
+          { label: '0.5x (500g Harina)', factor: 0.5 },
+          { label: '1x Base (1kg Harina)', factor: 1 },
+          { label: '2x Doble', factor: 2 }
+        ],
+        ingredients: [
+          { qty: 1000, unit: 'gramo', name: 'Harina', inNetWeight: true },
+          { qty: 600, unit: 'gramo', name: 'Mantequilla', inNetWeight: true },
+          { qty: 600, unit: 'gramo', name: 'Azúcar', inNetWeight: true },
+          { qty: 600, unit: 'ml', name: 'Leche', inNetWeight: true },
+          { qty: 800, unit: 'gramo', name: 'Huevo', note: 'equiv. ~16 pza', inNetWeight: true },
+          { qty: 8, unit: 'Cafetera', name: 'Royal', inNetWeight: false },
+          { qty: 8, unit: 'tapita', name: 'Vainilla', inNetWeight: false },
+          { qty: 100, unit: 'gramo', name: 'Pasas', inNetWeight: true },
+          { qty: 100, unit: 'gramo', name: 'Nuez', inNetWeight: true }
+        ],
+        steps: [
+          'Separar claras y yemas. Batir las claras a punto de turrón e incorporar el azúcar gradualmente sin bajar el aire.',
+          'En otro tazón, acremar la mantequilla a temperatura ambiente junto con la vainilla y las yemas hasta obtener una crema suave.',
+          'Cernir la harina junto con el polvo para hornear (Royal) e incorporar en forma envolvente alternando con la leche.',
+          'Enharinar ligeramente las pasas y la nuez picada para evitar que se vayan al fondo y mezclar suavemente.',
+          'Verter en moldes engrasados y enharinados (a 3/4 de capacidad) y hornear a 180°C durante 1:15 hrs o hasta que el palillo salga limpio.'
+        ],
+        tips: 'Todos los ingredientes (especialmente mantequilla, huevo y leche) deben estar a temperatura ambiente para evitar que se corte la emulsión. Ajusta ligeramente la leche hasta lograr una consistencia cremosa y fluida.'
+      },
+      {
+        id: 'masa-galletas',
+        title: 'Masa Galletas',
+        category: 'Panadería',
+        categoryLabel: 'Repostería / Galletas',
+        yieldBase: '~50-60 galletas (~2.0 kg)',
+        yieldUnits: 55,
+        yieldUnitName: 'galletas',
+        temp: '180°C',
+        time: '12-15 min',
+        defaultTimerMin: 14,
+        equipment: 'Charola con papel encerado o tapete de silicón',
+        presets: [
+          { label: '/4 (200g Harina)', factor: 0.25 },
+          { label: '/3 (267g Harina)', factor: 0.333 },
+          { label: '/2 (400g Harina)', factor: 0.5 },
+          { label: '1x Base (800g Harina)', factor: 1 },
+          { label: '2x Doble', factor: 2 }
+        ],
+        ingredients: [
+          { qty: 800, unit: 'gramo', name: 'Harina', inNetWeight: true },
+          { qty: 200, unit: 'gramo', name: 'Fécula de Maíz', inNetWeight: true },
+          { qty: 560, unit: 'gramo', name: 'Mantequilla', inNetWeight: true },
+          { qty: 220, unit: 'gramo', name: 'Azúcar', inNetWeight: true },
+          { qty: 4, unit: 'tapita', name: 'Vainilla', inNetWeight: false },
+          { qty: 3, unit: 'pza', name: 'Huevo', note: 'aprox. 150 g', inNetWeight: false },
+          { qty: 4, unit: 'gramo', name: 'Sal', inNetWeight: true },
+          { qty: 10, unit: 'gramo', name: 'Royal', inNetWeight: true },
+          { qty: 60, unit: 'ml', name: 'Leche', inNetWeight: true }
+        ],
+        steps: [
+          'Acremar la mantequilla con el azúcar, la sal y la vainilla durante 3 a 4 minutos hasta lograr una textura pálida y cremosa.',
+          'Agregar los huevos uno a uno integrando bien después de cada adición; incorporar la leche y batir 1 minuto más.',
+          'Cernir la harina, la fécula de maíz y el Royal. Integrar a velocidad baja o con espátula solo hasta formar masa, sin sobrebatir.',
+          'Envolver la masa en plástico adherente y refrigerar mínimo 30 minutos para que tome firmeza.',
+          'Estirar con rodillo a 5-6 mm de grosor, cortar figuras, acomodar en charola y hornear a 180°C de 12 a 15 minutos hasta dorar ligeramente las orillas.'
+        ],
+        tips: 'La fécula de maíz aporta una textura que se deshace en la boca. No trabajes de más la masa tras agregar la harina para evitar que las galletas se encojan o queden duras.'
+      },
+      {
+        id: 'harina-hotcakes',
+        title: 'Harina HotCakes',
+        category: 'Panadería',
+        categoryLabel: 'Repostería / Desayuno',
+        yieldBase: '~30-35 hot cakes (~2.4 kg)',
+        yieldUnits: 32,
+        yieldUnitName: 'hot cakes',
+        temp: 'Fuego Medio-Bajo',
+        time: '3-4 min por pieza',
+        defaultTimerMin: 4,
+        equipment: 'Comal o sartén antiadherente',
+        presets: [
+          { label: '0.25x (~8 pzas)', factor: 0.25 },
+          { label: '0.5x (0.5 kg mezcla)', factor: 0.5 },
+          { label: '1x Base (1 kg mezcla)', factor: 1 },
+          { label: '1.5x Familiar', factor: 1.5 }
+        ],
+        ingredients: [
+          { qty: 750, unit: 'gramo', name: 'Harina', inNetWeight: true },
+          { qty: 250, unit: 'gramo', name: 'Fécula de Maíz', inNetWeight: true },
+          { qty: 150, unit: 'gramo', name: 'Mantequilla', note: 'derretida tibia', inNetWeight: true },
+          { qty: 750, unit: 'ml', name: 'Leche', inNetWeight: true },
+          { qty: 10, unit: 'pza', name: 'Huevo', note: 'aprox. 500 g', inNetWeight: false, netWeightGrams: 500 },
+          { qty: 12, unit: 'cda', name: 'Azúcar', inNetWeight: false },
+          { qty: 8, unit: 'cdita', name: 'Royal', inNetWeight: false },
+          { qty: 1, unit: 'cdita', name: 'Bicarbonato', inNetWeight: false },
+          { qty: 1, unit: 'cdita', name: 'Canela', inNetWeight: false },
+          { qty: 2, unit: 'cdita', name: 'Sal', inNetWeight: false },
+          { qty: 8, unit: 'cdita', name: 'Vinagre', inNetWeight: false },
+          { qty: 4, unit: 'cdita', name: 'Vainilla', inNetWeight: false }
+        ],
+        steps: [
+          'Cernir juntos todos los polvos secos: harina, fécula de maíz, polvo para hornear (Royal), bicarbonato, canela y sal.',
+          'En un tazón amplio, batir los huevos con el azúcar, la vainilla, el vinagre, la leche tibia y la mantequilla derretida.',
+          'Verter los líquidos sobre los ingredientes secos e integrar suavemente con batidor de globo sin sobrebatir (dejar pequeños grumos en la mezcla).',
+          'Dejar reposar la mezcla 10 minutos para que actúen el bicarbonato y el vinagre, logrando mayor esponjosidad.',
+          'Calentar el comal a fuego medio-bajo ligeramente engrasado, verter un cucharón y voltear cuando aparezcan burbujas firmes en la superficie.'
+        ],
+        tips: 'Puedes preparar y guardar en frasco hermético únicamente los polvos secos (harina, fécula, royal, bicarbonato, canela y sal) como premezcla lista para usar.'
+      },
+      {
+        id: 'cafe-de-olla',
+        title: 'Café de Olla',
+        category: 'Bebidas',
+        categoryLabel: 'Bebidas Tradicionales',
+        yieldBase: '4 tazas por Litro (250 ml/taza)',
+        yieldUnits: 4,
+        yieldUnitName: 'tazas',
+        temp: 'Fuego Medio / Infusión',
+        time: '15-20 min',
+        defaultTimerMin: 10,
+        equipment: 'Olla de barro tradicional o acero',
+        presets: [
+          { label: '1 Litro (4 tazas)', factor: 1 },
+          { label: '2 Litros (8 tazas)', factor: 2 },
+          { label: '5 Litros (20 tazas)', factor: 5 },
+          { label: '10 Litros (Evento)', factor: 10 }
+        ],
+        ingredients: [
+          { qty: 1000, unit: 'ml', name: 'Agua', note: '1 Litro base', inNetWeight: true },
+          { qty: 1, unit: 'pza', name: 'Piloncillo', note: 'cono chico/mediano', inNetWeight: false },
+          { qty: 1, unit: 'pza', name: 'Clavo de olor', inNetWeight: false },
+          { qty: 3, unit: 'cda', name: 'Café Molido', note: 'cucharadas colmadas', inNetWeight: false },
+          { qty: 10, unit: 'gramo', name: 'Café Grano', note: 'tostado entero', inNetWeight: true },
+          { qty: 0.5, unit: 'pza', name: 'Barra Canela', inNetWeight: false },
+          { qty: 0.5, unit: 'cda', name: 'Cacao Polvo', inNetWeight: false },
+          { qty: 0.25, unit: 'pza', name: 'Tab. Chocolate', note: 'de mesa', inNetWeight: false }
+        ],
+        steps: [
+          'Colocar el agua en la olla junto con el piloncillo, la raja de canela y los clavos de olor. Llevar a hervor suave por 5 a 10 minutos hasta disolver el piloncillo.',
+          'Agregar la tablilla de chocolate troceada y el cacao en polvo, mezclando con molinillo o cuchara de madera hasta fundir por completo.',
+          'Apagar el fuego (o bajar al mínimo), incorporar el café molido y el café en grano.',
+          'Tapar la olla y dejar reposar en infusión de 5 a 10 minutos sin hervir para extraer todo el aroma sin amargar.',
+          'Colar con manta de cielo o colador fino antes de servir bien caliente.'
+        ],
+        tips: 'Nunca hiervas el café molido a borbotones porque libera acidez y amargor excesivo; el secreto está en infusionar con la olla tapada y el fuego apagado.'
+      },
+      {
+        id: 'gelatinas',
+        title: 'Gelatinas',
+        category: 'Postres',
+        categoryLabel: 'Postres / Gelatinas',
+        yieldBase: '1 Litro (~8 porciones de 120 ml)',
+        yieldUnits: 8,
+        yieldUnitName: 'porciones',
+        temp: 'Fuego leve / Refrigeración',
+        time: '3-4 hrs cuajado',
+        defaultTimerMin: 10,
+        equipment: 'Molde redondo (1.4 L) o vasos individuales',
+        presets: [
+          { label: '1 Litro Base', factor: 1 },
+          { label: 'Molde Redondo 1.4L', factor: 1.4 },
+          { label: 'Molde 1.5L', factor: 1.5 },
+          { label: 'Molde 3L', factor: 3 },
+          { label: 'Molde 4.5L', factor: 4.5 }
+        ],
+        ingredients: [
+          { qty: 1000, unit: 'ml', name: 'Agua', note: 'dividir mitad fría / mitad caliente', inNetWeight: true },
+          { qty: 40, unit: 'gramo', name: 'Grenetina', note: '290-300 Bloom', inNetWeight: true },
+          { qty: 1, unit: 'tapita', name: 'Esencia', note: 'al gusto', inNetWeight: false },
+          { qty: 1, unit: 'gotas', name: 'Color', note: 'ajustar tono deseado', inNetWeight: false },
+          { qty: 1, unit: 'pizca', name: 'Ácido Cítrico', note: 'realza sabores frutales', inNetWeight: false },
+          { qty: 100, unit: 'gramo', name: 'Azúcar', inNetWeight: true }
+        ],
+        steps: [
+          'Hidratar la grenetina en forma de lluvia sobre la mitad del agua a temperatura ambiente; mezclar y dejar reposar 5 a 10 minutos hasta que esponje.',
+          'Calentar la otra mitad del agua con el azúcar (sin dejar que hierva) hasta que el azúcar quede totalmente disuelto.',
+          'Fundir la grenetina hidratada a baño María o en microondas en lapsos de 15 segundos hasta que quede cristalina.',
+          'Integrar la grenetina fundida al agua endulzada tibia, añadir la esencia, el colorante y el ácido cítrico (si el sabor es frutal).',
+          'Verter en el molde previamente enjuagado con agua fría y refrigerar de 3 a 4 horas hasta que cuaje firme.'
+        ],
+        tips: 'El molde redondo estándar de la casa se llena exacto con 1,400 ml (usa el botón preset "Molde Redondo 1.4L"). Si preparas gelatina de leche, omite el ácido cítrico para evitar que se corte.'
+      },
+      {
+        id: 'gorditas-dulces',
+        title: 'Gorditas Dulces',
+        category: 'Panadería',
+        categoryLabel: 'Panadería Tradicional',
+        yieldBase: '~35-40 piezas (~1.87 kg)',
+        yieldUnits: 38,
+        yieldUnitName: 'gorditas',
+        temp: 'Comal a Fuego Bajo',
+        time: '6-8 min por tanda',
+        defaultTimerMin: 4,
+        equipment: 'Comal y tortilladora o rodillo',
+        presets: [
+          { label: '0.25x (250g Harina)', factor: 0.25 },
+          { label: '0.33x (333g Harina)', factor: 0.333 },
+          { label: '0.5x (500g Harina)', factor: 0.5 },
+          { label: '1x Base (1kg Harina)', factor: 1 }
+        ],
+        ingredients: [
+          { qty: 1000, unit: 'gramo', name: 'Harina', note: 'opcional: 800g harina + 200g fécula', inNetWeight: true },
+          { qty: 300, unit: 'gramo', name: 'Mantequilla', inNetWeight: true },
+          { qty: 300, unit: 'gramo', name: 'Azúcar', inNetWeight: true },
+          { qty: 3, unit: 'pza', name: 'Huevo', note: 'aprox. 150 g', inNetWeight: false, netWeightGrams: 150 },
+          { qty: 3, unit: 'cdita', name: 'Royal', inNetWeight: false },
+          { qty: 3, unit: 'tapita', name: 'Vainilla', inNetWeight: false },
+          { qty: 3, unit: 'cda', name: 'Canela', note: 'molida', inNetWeight: false },
+          { qty: 3, unit: 'cdita', name: 'Bicarbonato', inNetWeight: false },
+          { qty: 120, unit: 'ml', name: 'Leche', note: 'referencia: agregar poco a poco al punto', inNetWeight: true }
+        ],
+        steps: [
+          'Cernir la harina junto con el polvo para hornear (Royal), el bicarbonato y la canela molida en un tazón amplio.',
+          'Agregar la mantequilla en cubos y frotar con las yemas de los dedos hasta obtener una textura arenosa uniforme.',
+          'Incorporar el azúcar, los huevos y la vainilla. Añadir la leche poco a poco amasando suavemente hasta lograr una masa lisa, suave y manejable que no se pegue en las manos.',
+          'Dejar reposar la masa tapada durante 15 minutos. Formar bolitas (testales) de 40-45 g y aplastar ligeramente a un grosor de 7-8 mm.',
+          'Cocer en comal precalentado a fuego muy bajo de 3 a 4 minutos por lado hasta que esponjen y doren ligeramente sin quemarse por fuera.'
+        ],
+        tips: 'Para una miga extra suave tipo feria, puedes sustituir el 20% de la harina por fécula de maíz (proporción 80/20) y añadir de 60 a 100 g de leche en polvo a los ingredientes secos.'
+      },
+      {
+        id: 'jericallas',
+        title: 'Jericallas',
+        category: 'Postres',
+        categoryLabel: 'Postres Tradicionales',
+        yieldBase: '12 frascos por Litro',
+        yieldUnits: 12,
+        yieldUnitName: 'frascos',
+        temp: 'Baño María a 180°C',
+        time: '1:30 - 2:00 hrs',
+        defaultTimerMin: 90,
+        equipment: 'Frascos o moldes refractarios y charola honda',
+        presets: [
+          { label: '0.5 L (6 frascos)', factor: 0.5 },
+          { label: '1 L Base (12 frascos)', factor: 1 },
+          { label: '2 L (24 frascos)', factor: 2 },
+          { label: '3 L (36 frascos)', factor: 3 }
+        ],
+        ingredients: [
+          { qty: 1000, unit: 'ml', name: 'Leche', note: 'entera (1 Litro base)', inNetWeight: true },
+          { qty: 8, unit: 'pza', name: 'Huevo', note: 'enteros (~400 g)', inNetWeight: false, netWeightGrams: 400 },
+          { qty: 2, unit: 'tapita', name: 'Vainilla', inNetWeight: false },
+          { qty: 1.5, unit: 'pza', name: 'Canela', note: 'rajas enteras', inNetWeight: false },
+          { qty: 200, unit: 'gramo', name: 'Azúcar', inNetWeight: true }
+        ],
+        steps: [
+          'Poner a calentar la leche con las rajas de canela y la mitad del azúcar a fuego medio hasta que suelte el primer hervor; retirar y dejar entibiar 15 minutos.',
+          'En un tazón, batir suavemente los huevos con el azúcar restante y la vainilla sin generar demasiada espuma.',
+          'Verter poco a poco la leche tibia sobre los huevos batidos mientras mezclas continuamente para temperar sin cocer el huevo.',
+          'Colar la preparación para retirar la canela y cualquier grumo, y llenar los frascos o moldes refractarios.',
+          'Acomodar en una charola profunda con agua caliente (baño María), tapar con papel aluminio y hornear a 180°C por 1:30 a 2:00 hrs. Destapar al final o usar soplete/grill para dorar la costra característica.'
+        ],
+        tips: 'Rinde exactamente 12 frascos por cada litro de leche. Evita batir en exceso el huevo para que la jericalla quede cremosa y sin burbujas internas.'
+      },
+      {
+        id: 'masa-madre',
+        title: 'Masa Madre',
+        category: 'Bases',
+        categoryLabel: 'Bases de Panadería',
+        yieldBase: '~1.0 kg cultivo activo',
+        yieldUnits: 1000,
+        yieldUnitName: 'g cultivo',
+        temp: '22-26°C ambiente',
+        time: '4-8 hrs fermentación',
+        defaultTimerMin: 240,
+        equipment: 'Frasco de vidrio boca ancha y espátula',
+        presets: [
+          { label: '0.25x (250g)', factor: 0.25 },
+          { label: '0.5x (500g)', factor: 0.5 },
+          { label: '1x Base (1 kg)', factor: 1 },
+          { label: '2x Panadería (2 kg)', factor: 2 }
+        ],
+        ingredients: [
+          { qty: 500, unit: 'gramo', name: 'Harina', note: 'de fuerza o todo uso sin blanquear', inNetWeight: true },
+          { qty: 500, unit: 'ml', name: 'Agua', note: 'purificada tibia (sin cloro)', inNetWeight: true },
+          { qty: 15, unit: 'gramo', name: 'Azúcar', note: 'impulso inicial', inNetWeight: true },
+          { qty: 10, unit: 'gramo', name: 'Levadura', note: 'seca o fresca', inNetWeight: true }
+        ],
+        steps: [
+          'Disolver la levadura y el azúcar en el agua tibia (25-28°C) dentro de un frasco o recipiente amplio perfectamente limpio.',
+          'Agregar la harina e integrar con espátula hasta que no queden rastros secos y se forme una pasta espesa homogénea.',
+          'Marcar el nivel inicial con una liga en el frasco, cubrir con tela respirable o tapa sobrepuesta y dejar fermentar a 22-26°C hasta que duplique o triplique su volumen con burbujas activas.',
+          'Para refresco y mantenimiento diario, conservar en refrigeración y alimentar en proporción 1:1:1 (ej. 100 g masa madre + 100 g harina + 100 ml agua).'
+        ],
+        tips: 'Usa siempre agua purificada o reposada libre de cloro, ya que el cloro debilita las levaduras. Está en su punto óptimo para amasar cuando flota una cucharadita en agua.'
+      },
+      {
+        id: 'pan-chocolate',
+        title: 'Pan de Chocolate',
+        category: 'Panadería',
+        categoryLabel: 'Repostería / Panadería',
+        yieldBase: '~5.5 kg (4-5 panes)',
+        yieldUnits: 4.5,
+        yieldUnitName: 'panes',
+        temp: '180°C',
+        time: '1:15 hrs',
+        defaultTimerMin: 75,
+        equipment: '4-5 moldes de panqué rectangular',
+        presets: [
+          { label: '0.3x (~1.6 kg)', factor: 0.3 },
+          { label: '0.5x (~2.75 kg)', factor: 0.5 },
+          { label: '1x Base (~5.5 kg)', factor: 1 }
+        ],
+        ingredients: [
+          { qty: 1000, unit: 'gramo', name: 'Harina', inNetWeight: true },
+          { qty: 1000, unit: 'gramo', name: 'Azúcar', inNetWeight: true },
+          { qty: 500, unit: 'gramo', name: 'Cocoa', note: 'alcalina o natural sin azúcar', inNetWeight: true },
+          { qty: 600, unit: 'gramo', name: 'Mantequilla', note: 'derretida tibia', inNetWeight: true },
+          { qty: 700, unit: 'ml', name: 'Leche', inNetWeight: true },
+          { qty: 600, unit: 'ml', name: 'Aceite', note: 'vegetal neutro', inNetWeight: true },
+          { qty: 1100, unit: 'gramo', name: 'Huevo', note: 'equiv. ~20 pza', inNetWeight: true },
+          { qty: 8, unit: 'cdita', name: 'Royal', note: 'cucharaditas cafeteras', inNetWeight: false },
+          { qty: 5, unit: 'tapita', name: 'Vainilla', note: 'tapitas o cucharadas', inNetWeight: false },
+          { qty: 2, unit: 'pza', name: 'Sal', note: 'pizcas generosas', inNetWeight: false }
+        ],
+        steps: [
+          'Precalentar el horno a 180°C y engrasar/enharinar (o cubrir con papel encerado) 4 a 5 moldes rectangulares.',
+          'Batir los huevos con el azúcar durante 5 minutos a velocidad media-alta hasta que blanqueen y dupliquen su volumen.',
+          'Integrar en hilo fino la mantequilla derretida tibia, el aceite vegetal, la leche y la vainilla.',
+          'Cernir juntos la harina, la cocoa, el polvo para hornear (Royal) y la sal para eliminar grumos de cocoa; incorporar a la mezcla en 3 tandas de forma envolvente.',
+          'Distribuir en los moldes sin pasar de 3/4 de altura y hornear a 180°C durante 1:15 hrs hasta que al insertar un palillo salga con migas húmedas pero sin masa cruda.'
+        ],
+        tips: 'La combinación de mantequilla (sabor) y aceite (humedad en frío) mantiene este pan súper jugoso incluso después de refrigerarlo. Cernir la cocoa es indispensable.'
+      }
+    ];
+
+    /*************************************************************************
+     * 1B. CATÁLOGO DE MOLDES Y RECIPIENTES DEL TALLER (ACTUALIZABLE)
+     *************************************************************************/
+    const MOLD_CATALOG = [
+      { id: 'molde-redondo-1400', name: 'Molde Redondo 1.4 L', capacityMl: 1400, shape: 'Redondo', pending: false },
+      { id: 'molde-panque-1', name: 'Molde Panqué (Por definir)', capacityMl: null, shape: 'Rectangular', pending: true },
+      { id: 'molde-charola-1', name: 'Charola / Refractario (Por definir)', capacityMl: null, shape: 'Rectangular', pending: true },
+      { id: 'molde-frasco-1', name: 'Frasco / Vaso (Por definir)', capacityMl: null, shape: 'Cilíndrico', pending: true }
+    ];
+
+    /*************************************************************************
+     * 2. ESTADO GLOBAL DE LA APLICACIÓN
+     *************************************************************************/
+    const STORAGE_KEY_RECIPES = 'ilabrok_recipes_v2';
+    const STORAGE_KEY_SHEET_URL = 'ilabrok_sheet_url_v2';
+    const STORAGE_KEY_COSTS = 'ilabrok_costs_v1';
+    const STORAGE_KEY_NOTES = 'ilabrok_notes_v1';
+    const STORAGE_KEY_DARK = 'ilabrok_dark_v1';
+    const STORAGE_KEY_STOCK = 'ilabrok_stock_v1';
+    const STORAGE_KEY_HISTORY = 'ilabrok_history_v1';
+
+    const state = {
+      recipes: [],
+      selectedCategory: 'Todas',
+      searchQuery: '',
+      currentRecipeId: null,
+      multiplier: 1,
+      checkedIngredients: new Set(),
+      checkedSteps: new Set(),
+      reverseTargetIndex: null,
+      wakeLock: null,
+      timerSecondsLeft: 0,
+      timerRunning: false,
+      timerInterval: null
+    };
+
+    /*************************************************************************
+     * 3. UTILIDADES DE FORMATO Y CÁLCULO
+     *************************************************************************/
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatNumber(val) {
+      if (val === 0) return '0';
+      if (Number.isInteger(val)) return val.toLocaleString('es-MX');
+      if (val < 1) return Number(val.toFixed(2)).toString();
+      if (val < 10) return Number(val.toFixed(2)).toString();
+      return Math.round(val * 10) / 10 + '';
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const bgClass = type === 'success' ? 'bg-emerald-800' : type === 'warn' ? 'bg-amber-800' : 'bg-cafe-ink';
+      toast.className = `${bgClass} text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-2xl shadow-floating border border-white/15 transition-all duration-300 text-center`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function loadRecipesFromStorage() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_RECIPES);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            state.recipes = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('Error leyendo caché local, usando recetas base:', e);
+      }
+      state.recipes = JSON.parse(JSON.stringify(DEFAULT_RECIPES));
+    }
+
+    /*************************************************************************
+     * 4. RENDERIZADO DEL CATÁLOGO DE RECETAS
+     *************************************************************************/
+    function renderCategoryFilters() {
+      const categories = ['Todas', 'Panadería', 'Postres', 'Bebidas', 'Bases'];
+      const container = document.getElementById('categoryFilters');
+      container.innerHTML = categories.map(cat => {
+        const active = state.selectedCategory === cat;
+        return `
+          <button type="button" data-category="${cat}"
+            class="cat-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition active:scale-95 ${
+              active
+                ? 'bg-terracota text-white shadow-sm'
+                : 'bg-crema text-cafe-muted hover:bg-durazno-light hover:text-terracota border border-cafe-border'
+            }">
+            ${cat}
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedCategory = btn.dataset.category;
+          renderCategoryFilters();
+          renderCatalog();
+        });
+      });
+    }
+
+    function getCategoryEmoji(category) {
+      switch (category) {
+        case 'Panadería': return '🥐';
+        case 'Postres': return '🍮';
+        case 'Bebidas': return '☕';
+        case 'Bases': return '🫙';
+        default: return '🍽️';
+      }
+    }
+
+    function renderCatalog() {
+      const query = state.searchQuery.trim().toLowerCase();
+      const filtered = state.recipes.filter(r => {
+        const matchesCat = state.selectedCategory === 'Todas' || r.category === state.selectedCategory;
+        if (!matchesCat) return false;
+        if (!query) return true;
+        const inTitle = r.title.toLowerCase().includes(query);
+        const inCat = (r.categoryLabel || r.category).toLowerCase().includes(query);
+        const inIng = r.ingredients.some(i => i.name.toLowerCase().includes(query));
+        return inTitle || inCat || inIng;
+      });
+
+      document.getElementById('recipeCountLabel').textContent =
+        `Mostrando ${filtered.length} de ${state.recipes.length} recetas`;
+
+      const grid = document.getElementById('recipesGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl p-8 text-center border border-cafe-border space-y-2">
+            <div class="text-3xl">🔍</div>
+            <p class="font-display font-bold text-base text-cafe-ink">No encontramos recetas con ese filtro</p>
+            <p class="text-xs text-cafe-muted">Intenta buscar otro ingrediente o selecciona "Todas" las categorías.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(recipe => {
+        const netWeightBase = recipe.ingredients.reduce((sum, item) => {
+          if (item.netWeightGrams) return sum + item.netWeightGrams;
+          return item.inNetWeight ? sum + item.qty : sum;
+        }, 0);
+        const safeId = escapeHtml(recipe.id);
+        const safeCatLabel = escapeHtml(recipe.categoryLabel || recipe.category);
+        const safeTitle = escapeHtml(recipe.title);
+        const safeIngs = recipe.ingredients.slice(0, 5).map(i => escapeHtml(i.name)).join(' • ');
+        const safeTemp = escapeHtml(recipe.temp);
+        const safeTime = escapeHtml(recipe.time);
+        return `
+          <article data-recipe-id="${safeId}"
+            class="recipe-card cursor-pointer bg-white rounded-3xl p-4 sm:p-5 shadow-warm border border-cafe-border hover:border-terracota/50 transition active:scale-[0.99] flex flex-col justify-between gap-3">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-durazno-light text-terracota text-[11px] font-bold">
+                  <span>${getCategoryEmoji(recipe.category)}</span>
+                  ${safeCatLabel}
+                </span>
+                <span class="text-[11px] font-semibold text-cafe-muted bg-crema px-2.5 py-1 rounded-lg border border-cafe-border">
+                  ${recipe.ingredients.length} ingred.
+                </span>
+              </div>
+              <h3 class="font-display font-extrabold text-lg text-cafe-ink leading-snug">${safeTitle}</h3>
+              <p class="text-xs text-cafe-muted line-clamp-1">
+                ${safeIngs}...
+              </p>
+            </div>
+
+            <div class="pt-2 border-t border-cafe-border/60 grid grid-cols-3 gap-2 text-[11px]">
+              <div>
+                <span class="block text-cafe-muted">Temp.</span>
+                <span class="font-bold text-cafe-ink">${safeTemp}</span>
+              </div>
+              <div>
+                <span class="block text-cafe-muted">Tiempo</span>
+                <span class="font-bold text-cafe-ink">${safeTime}</span>
+              </div>
+              <div class="text-right">
+                <span class="block text-cafe-muted">Base 1x</span>
+                <span class="font-bold text-terracota">${(netWeightBase / 1000).toFixed(2)} kg</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.recipe-card').forEach(card => {
+        card.addEventListener('click', () => openRecipeDetail(card.dataset.recipeId));
+      });
+    }
+
+    /*************************************************************************
+     * 5. VISTA DE DETALLE Y CALCULADORA DINÁMICA
+     *************************************************************************/
+    function openRecipeDetail(recipeId) {
+      const recipe = state.recipes.find(r => r.id === recipeId);
+      if (!recipe) return;
+
+      state.currentRecipeId = recipe.id;
+      state.multiplier = 1;
+      state.checkedIngredients.clear();
+      state.checkedSteps.clear();
+
+      // Sincronizar controles
+      document.getElementById('multiplierInput').value = '1';
+      document.getElementById('multiplierSlider').value = '1';
+
+      // Cabecera técnica
+      document.getElementById('detailHeaderCard').innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-durazno-light text-terracota text-xs font-bold mb-2">
+              ${getCategoryEmoji(recipe.category)} ${escapeHtml(recipe.categoryLabel || recipe.category)}
+            </span>
+            <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-cafe-ink tracking-tight">${escapeHtml(recipe.title)}</h1>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+          <div class="bg-crema rounded-2xl p-3 border border-cafe-border">
+            <span class="block text-[10px] font-bold uppercase text-cafe-muted">Temperatura</span>
+            <span class="block font-display font-bold text-xs sm:text-sm text-cafe-ink mt-0.5">🔥 ${escapeHtml(recipe.temp)}</span>
+          </div>
+          <div class="bg-crema rounded-2xl p-3 border border-cafe-border">
+            <span class="block text-[10px] font-bold uppercase text-cafe-muted">Tiempo Cocción</span>
+            <span class="block font-display font-bold text-xs sm:text-sm text-cafe-ink mt-0.5">⏱️ ${escapeHtml(recipe.time)}</span>
+          </div>
+          <div class="bg-crema rounded-2xl p-3 border border-cafe-border">
+            <span class="block text-[10px] font-bold uppercase text-cafe-muted">Rendimiento 1x</span>
+            <span class="block font-display font-bold text-xs sm:text-sm text-cafe-ink mt-0.5">📦 ${escapeHtml(recipe.yieldBase)}</span>
+          </div>
+          <div class="bg-crema rounded-2xl p-3 border border-cafe-border">
+            <span class="block text-[10px] font-bold uppercase text-cafe-muted">Equipo / Molde</span>
+            <span class="block font-display font-bold text-xs sm:text-sm text-cafe-ink mt-0.5">🥣 ${escapeHtml(recipe.equipment)}</span>
+          </div>
+        </div>
+      `;
+
+      // Botones preset
+      const presets = recipe.presets || [
+        { label: '0.25x', factor: 0.25 },
+        { label: '0.5x', factor: 0.5 },
+        { label: '1x Base', factor: 1 },
+        { label: '1.5x', factor: 1.5 },
+        { label: '2x', factor: 2 }
+      ];
+
+      const presetsContainer = document.getElementById('presetButtonsContainer');
+      presetsContainer.innerHTML = presets.map(p => `
+        <button type="button" data-factor="${p.factor}"
+          class="preset-factor-btn px-3 py-2 rounded-xl text-xs font-bold border transition active:scale-95 bg-crema text-cafe-ink border-cafe-border hover:border-terracota">
+          ${p.label}
+        </button>
+      `).join('');
+
+      presetsContainer.querySelectorAll('.preset-factor-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setMultiplier(parseFloat(btn.dataset.factor));
+        });
+      });
+
+      // Ajustar preset del temporizador según receta
+      if (recipe.defaultTimerMin && !state.timerRunning) {
+        setTimerMinutes(recipe.defaultTimerMin, false);
+      }
+
+      renderMoldsPanel(recipe);
+      renderCostPanel(recipe);
+      loadRecipeNotes(recipe.id);
+      updateScaledRecipeView();
+
+      document.getElementById('viewCatalog').classList.add('hidden');
+      document.getElementById('viewDetail').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function getRecipeBaseVolumeMl(recipe) {
+      return recipe.ingredients.reduce((sum, item) => {
+        if (item.netWeightGrams) return sum + item.netWeightGrams;
+        return item.inNetWeight ? sum + item.qty : sum;
+      }, 0);
+    }
+
+    let currentMoldShape = 'capacity';
+
+    function renderMoldsPanel(recipe) {
+      const container = document.getElementById('savedMoldsContainer');
+      const baseVol = getRecipeBaseVolumeMl(recipe);
+
+      container.innerHTML = MOLD_CATALOG.map(mold => {
+        const hasCap = typeof mold.capacityMl === 'number' && mold.capacityMl > 0;
+        const factorText = hasCap && baseVol > 0 ? ` (${formatNumber(mold.capacityMl / baseVol)}x)` : '';
+        return `
+          <button type="button" data-mold-id="${escapeHtml(mold.id)}"
+            class="saved-mold-btn px-3 py-2 rounded-xl text-xs font-bold border transition active:scale-95 ${
+              hasCap
+                ? 'bg-crema text-cafe-ink border-cafe-border hover:border-terracota'
+                : 'bg-crema-soft/60 text-cafe-muted border-dashed border-cafe-border hover:border-terracota/50'
+            }">
+            ${escapeHtml(mold.name)}${factorText}
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.saved-mold-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mold = MOLD_CATALOG.find(m => m.id === btn.dataset.moldId);
+          if (!mold) return;
+          if (!mold.capacityMl) {
+            document.getElementById('moldCalculatorBox').classList.remove('hidden');
+            showToast(`"${mold.name}" aún no tiene capacidad definida. Ingresa su medida abajo.`, 'warn');
+            return;
+          }
+          const fill = recipe.category === 'Panadería' ? 0.75 : 1;
+          const targetVol = mold.capacityMl * fill;
+          if (baseVol > 0) {
+            setMultiplier(targetVol / baseVol);
+            showToast(`Ajustado para ${mold.name}`, 'success');
+          }
+        });
+      });
+
+      updateMoldCalcPreview();
+    }
+
+    function getCustomMoldVolumeMl() {
+      const fill = parseFloat(document.getElementById('moldFillPct').value) || 1;
+      let rawMl = 0;
+      if (currentMoldShape === 'capacity') {
+        rawMl = parseFloat(document.getElementById('moldCapMl').value) || 0;
+      } else if (currentMoldShape === 'round') {
+        const d = parseFloat(document.getElementById('moldDiameter').value) || 0;
+        const h = parseFloat(document.getElementById('moldRoundHeight').value) || 0;
+        if (d > 0 && h > 0) rawMl = Math.PI * Math.pow(d / 2, 2) * h;
+      } else if (currentMoldShape === 'rect') {
+        const l = parseFloat(document.getElementById('moldLength').value) || 0;
+        const w = parseFloat(document.getElementById('moldWidth').value) || 0;
+        const h = parseFloat(document.getElementById('moldRectHeight').value) || 0;
+        if (l > 0 && w > 0 && h > 0) rawMl = l * w * h;
+      }
+      return { rawMl, usableMl: rawMl * fill };
+    }
+
+    function updateMoldCalcPreview() {
+      const recipe = state.recipes.find(r => r.id === state.currentRecipeId);
+      const preview = document.getElementById('moldCalcPreview');
+      if (!recipe || !preview) return;
+      const { rawMl, usableMl } = getCustomMoldVolumeMl();
+      const baseVol = getRecipeBaseVolumeMl(recipe);
+      if (rawMl > 0 && baseVol > 0) {
+        const factor = usableMl / baseVol;
+        preview.textContent = `Capacidad: ${formatNumber(Math.round(rawMl))} ml (útil ${formatNumber(Math.round(usableMl))} ml) → Factor ${formatNumber(factor)}x`;
+      } else {
+        preview.textContent = 'Ingresa la capacidad o medidas del molde';
+      }
+    }
+
+    function setMultiplier(newFactor) {
+      if (isNaN(newFactor) || newFactor <= 0) return;
+      state.multiplier = Math.round(newFactor * 1000) / 1000;
+      document.getElementById('multiplierInput').value = state.multiplier;
+      const slider = document.getElementById('multiplierSlider');
+      slider.value = Math.min(Math.max(state.multiplier, 0.25), 4);
+      updateScaledRecipeView();
+    }
+
+    function updateScaledRecipeView() {
+      const recipe = state.recipes.find(r => r.id === state.currentRecipeId);
+      if (!recipe) return;
+
+      const factor = state.multiplier;
+
+      // Resaltar preset activo si coincide
+      document.querySelectorAll('.preset-factor-btn').forEach(btn => {
+        const btnFactor = parseFloat(btn.dataset.factor);
+        const isMatch = Math.abs(btnFactor - factor) < 0.005;
+        btn.className = `preset-factor-btn px-3 py-2 rounded-xl text-xs font-bold border transition active:scale-95 ${
+          isMatch
+            ? 'bg-terracota text-white border-terracota shadow-sm'
+            : 'bg-crema text-cafe-ink border-cafe-border hover:border-terracota'
+        }`;
+      });
+
+      // Calcular Peso Neto Total (incluyendo equivalencia en gramos de huevos en piezas)
+      const totalNetGrams = recipe.ingredients.reduce((sum, item) => {
+        if (item.netWeightGrams) return sum + (item.netWeightGrams * factor);
+        return item.inNetWeight ? sum + (item.qty * factor) : sum;
+      }, 0);
+
+      document.getElementById('liveNetWeight').textContent = `${formatNumber(Math.round(totalNetGrams))} g`;
+      document.getElementById('liveNetWeightKg').textContent = `${(totalNetGrams / 1000).toFixed(2)} kg netos`;
+
+      // Rendimiento estimado escalado
+      if (recipe.yieldUnits && recipe.yieldUnitName) {
+        const scaledUnits = recipe.yieldUnits * factor;
+        document.getElementById('liveYield').textContent =
+          `~${formatNumber(scaledUnits)} ${recipe.yieldUnitName} (${formatNumber(factor)}x)`;
+      } else {
+        document.getElementById('liveYield').textContent = `${recipe.yieldBase} × ${formatNumber(factor)}`;
+      }
+
+      // Renderizar lista de ingredientes con checkboxes y botón de báscula inversa
+      const ingList = document.getElementById('ingredientsList');
+      ingList.innerHTML = recipe.ingredients.map((item, idx) => {
+        const scaledQty = item.qty * factor;
+        const isChecked = state.checkedIngredients.has(idx);
+
+        // Conversión automática orientativa de huevo en gramos a piezas (50g/pza)
+        let extraNote = item.note || '';
+        if (item.name === 'Huevo' && item.unit === 'gramo') {
+          const approxPieces = Math.round((scaledQty / 50) * 10) / 10;
+          extraNote = `equiv. ~${formatNumber(approxPieces)} pza`;
+        }
+
+        return `
+          <li class="py-3 flex items-center justify-between gap-2 select-none">
+            <button type="button" data-ing-idx="${idx}"
+              class="toggle-ing flex-1 flex items-center gap-3 text-left group focus:outline-none">
+              <span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${
+                isChecked
+                  ? 'bg-emerald-600 border-emerald-600 text-white'
+                  : 'border-cafe-border bg-crema group-hover:border-terracota'
+              }">
+                ${isChecked ? '✓' : ''}
+              </span>
+              <div class="${isChecked ? 'line-through opacity-50' : ''} transition">
+                <span class="font-semibold text-sm sm:text-base text-cafe-ink">${escapeHtml(item.name)}</span>
+                ${extraNote ? `<span class="block text-[11px] text-cafe-muted">${escapeHtml(extraNote)}</span>` : ''}
+              </div>
+            </button>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="text-right ${isChecked ? 'opacity-50' : ''}">
+                <span class="font-display font-extrabold text-base sm:text-lg text-terracota tabular-nums">${formatNumber(scaledQty)}</span>
+                <span class="text-xs font-semibold text-cafe-muted ml-0.5">${escapeHtml(item.unit)}</span>
+              </div>
+              <button type="button" data-reverse-idx="${idx}" title="Escalar receta según cuánto tienes de ${escapeHtml(item.name)}"
+                class="open-reverse-btn p-2 rounded-xl bg-crema hover:bg-durazno-light border border-cafe-border text-xs transition active:scale-90">
+                ⚖️
+              </button>
+            </div>
+          </li>
+        `;
+      }).join('');
+
+      ingList.querySelectorAll('.toggle-ing').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.ingIdx, 10);
+          if (state.checkedIngredients.has(idx)) {
+            state.checkedIngredients.delete(idx);
+          } else {
+            state.checkedIngredients.add(idx);
+          }
+          updateScaledRecipeView();
+        });
+      });
+
+      ingList.querySelectorAll('.open-reverse-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openReverseScaleModal(parseInt(btn.dataset.reverseIdx, 10));
+        });
+      });
+
+      // Renderizar pasos del procedimiento
+      const stepsList = document.getElementById('stepsList');
+      stepsList.innerHTML = recipe.steps.map((stepText, idx) => {
+        const done = state.checkedSteps.has(idx);
+        return `
+          <li>
+            <button type="button" data-step-idx="${idx}"
+              class="toggle-step w-full text-left p-3.5 rounded-2xl border transition flex items-start gap-3 ${
+                done
+                  ? 'bg-emerald-50/70 border-emerald-200 opacity-65'
+                  : 'bg-crema border-cafe-border hover:border-terracota/50'
+              }">
+              <span class="w-6 h-6 rounded-full font-display font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 ${
+                done ? 'bg-emerald-600 text-white' : 'bg-terracota text-white'
+              }">
+                ${done ? '✓' : idx + 1}
+              </span>
+              <span class="text-sm text-cafe-ink leading-relaxed ${done ? 'line-through' : ''}">${escapeHtml(stepText)}</span>
+            </button>
+          </li>
+        `;
+      }).join('');
+
+      stepsList.querySelectorAll('.toggle-step').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.stepIdx, 10);
+          if (state.checkedSteps.has(idx)) {
+            state.checkedSteps.delete(idx);
+          } else {
+            state.checkedSteps.add(idx);
+          }
+          updateScaledRecipeView();
+        });
+      });
+
+      // Tips
+      document.getElementById('recipeTipsText').textContent = recipe.tips;
+      updateCostTotals(recipe);
+    }
+
+    /*************************************************************************
+     * 5B. COSTOS, NOTAS PERSONALES, CONVERSOR, NUEVA RECETA Y RESPALDO
+     *************************************************************************/
+    function getStoredMap(key) {
+      try {
+        return JSON.parse(localStorage.getItem(key) || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function renderCostPanel(recipe) {
+      const costs = getStoredMap(STORAGE_KEY_COSTS);
+      const container = document.getElementById('costInputsList');
+      container.innerHTML = recipe.ingredients.map(item => {
+        const key = item.name.toLowerCase();
+        const val = costs[key] !== undefined ? costs[key] : '';
+        const unitHint = (item.unit === 'gramo' || item.unit === 'g') ? 'por kg' : item.unit === 'ml' ? 'por L' : `por ${item.unit}`;
+        return `
+          <div class="flex items-center justify-between gap-2 bg-crema px-3 py-2 rounded-xl border border-cafe-border">
+            <span class="text-xs font-semibold text-cafe-ink truncate">${escapeHtml(item.name)} <span class="text-[10px] text-cafe-muted">(${escapeHtml(unitHint)})</span></span>
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="text-xs text-cafe-muted">$</span>
+              <input type="number" min="0" step="0.5" placeholder="0" data-cost-key="${escapeHtml(key)}" value="${val}"
+                class="cost-ing-input w-20 text-right px-2 py-1 rounded-lg bg-white border border-cafe-border text-xs font-bold text-terracota" />
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.cost-ing-input').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const map = getStoredMap(STORAGE_KEY_COSTS);
+          const v = parseFloat(inp.value);
+          if (!isNaN(v) && v >= 0) map[inp.dataset.costKey] = v;
+          else delete map[inp.dataset.costKey];
+          localStorage.setItem(STORAGE_KEY_COSTS, JSON.stringify(map));
+          updateCostTotals(recipe);
+        });
+      });
+    }
+
+    function updateCostTotals(recipe) {
+      const costs = getStoredMap(STORAGE_KEY_COSTS);
+      const factor = state.multiplier;
+      let total = 0;
+      recipe.ingredients.forEach(item => {
+        const unitCost = parseFloat(costs[item.name.toLowerCase()]);
+        if (isNaN(unitCost) || unitCost <= 0) return;
+        const scaledQty = item.qty * factor;
+        if (item.unit === 'gramo' || item.unit === 'g' || item.unit === 'ml') {
+          total += (scaledQty / 1000) * unitCost;
+        } else {
+          total += scaledQty * unitCost;
+        }
+      });
+
+      const margin = parseFloat(document.getElementById('costMarginInput').value) || 0;
+      const units = (recipe.yieldUnits || 1) * factor;
+      const perUnit = units > 0 ? total / units : total;
+      const suggested = perUnit * (1 + margin / 100);
+
+      document.getElementById('costTotalBatch').textContent = `$${total.toFixed(2)}`;
+      document.getElementById('costPerUnit').textContent = `$${perUnit.toFixed(2)}`;
+      document.getElementById('costSuggestedPrice').textContent = `$${suggested.toFixed(2)}`;
+    }
+
+    function loadRecipeNotes(recipeId) {
+      const notes = getStoredMap(STORAGE_KEY_NOTES);
+      document.getElementById('recipePersonalNotes').value = notes[recipeId] || '';
+      document.getElementById('notesSavedBadge').classList.add('hidden');
+    }
+
+    function updateConverter() {
+      const type = document.getElementById('convType').value;
+      const val = parseFloat(document.getElementById('convInput').value);
+      const res = document.getElementById('convResult');
+      if (isNaN(val)) {
+        res.textContent = '-';
+        return;
+      }
+      let out = '';
+      if (type === 'c2f') out = `${formatNumber((val * 9 / 5) + 32)} °F`;
+      else if (type === 'f2c') out = `${formatNumber((val - 32) * 5 / 9)} °C`;
+      else if (type === 'cup2ml') out = `${formatNumber(val * 240)} ml`;
+      else if (type === 'oz2g') out = `${formatNumber(val * 28.35)} g`;
+      else if (type === 'g2oz') out = `${formatNumber(val / 28.35)} oz`;
+      res.textContent = out;
+    }
+
+    function openNewRecipeModal() {
+      document.getElementById('newRecTitle').value = '';
+      document.getElementById('newRecYield').value = '';
+      document.getElementById('newRecEquipment').value = '';
+      document.getElementById('newRecSteps').value = '';
+      const cont = document.getElementById('newRecIngredientsContainer');
+      cont.innerHTML = '';
+      cont.appendChild(createEditIngredientRow({ qty: 500, unit: 'gramo', name: '', note: '', inNetWeight: true }));
+      document.getElementById('modalNewRecipe').classList.remove('hidden');
+    }
+
+    function saveNewRecipe() {
+      const title = document.getElementById('newRecTitle').value.trim();
+      if (!title) {
+        showToast('Escribe el nombre de la receta', 'warn');
+        return;
+      }
+      const category = document.getElementById('newRecCategory').value;
+      const temp = document.getElementById('newRecTemp').value.trim() || '180°C';
+      const defaultTimerMin = parseInt(document.getElementById('newRecTimerMin').value, 10) || 30;
+      const yieldBase = document.getElementById('newRecYield').value.trim() || '1 lote';
+      const equipment = document.getElementById('newRecEquipment').value.trim() || 'Estándar';
+      const stepsRaw = document.getElementById('newRecSteps').value.trim();
+      const steps = stepsRaw ? stepsRaw.split(/\r?\n/).map(s => s.trim()).filter(Boolean) : ['Mezclar ingredientes y preparar según técnica habitual.'];
+
+      const ingredients = [];
+      document.querySelectorAll('#newRecIngredientsContainer .edit-ing-row').forEach(row => {
+        const name = row.querySelector('.edit-ing-name').value.trim();
+        const qty = parseFloat(row.querySelector('.edit-ing-qty').value);
+        const unit = row.querySelector('.edit-ing-unit').value.trim() || 'gramo';
+        const note = row.querySelector('.edit-ing-note').value.trim();
+        if (name && !isNaN(qty) && qty >= 0) {
+          const isWeight = unit === 'gramo' || unit === 'g' || unit === 'ml';
+          const ing = { qty, unit, name, inNetWeight: isWeight };
+          if (note) ing.note = note;
+          ingredients.push(ing);
+        }
+      });
+
+      if (ingredients.length === 0) {
+        showToast('Agrega al menos un ingrediente', 'warn');
+        return;
+      }
+
+      const newRecipe = {
+        id: 'rec-' + Date.now(),
+        title,
+        category,
+        categoryLabel: category,
+        yieldBase,
+        yieldUnits: 1,
+        yieldUnitName: 'lote',
+        temp,
+        time: `${defaultTimerMin} min`,
+        defaultTimerMin,
+        equipment,
+        ingredients,
+        steps,
+        tips: 'Receta personalizada agregada desde el taller.'
+      };
+
+      state.recipes.unshift(newRecipe);
+      localStorage.setItem(STORAGE_KEY_RECIPES, JSON.stringify(state.recipes));
+      closeAllModals();
+      renderCatalog();
+      showToast(`Receta "${title}" creada`, 'success');
+    }
+
+    /*************************************************************************
+     * 6. ESCALADO INVERSO (POR INGREDIENTE DISPONIBLE)
+     *************************************************************************/
+    function openReverseScaleModal(ingIndex) {
+      const recipe = state.recipes.find(r => r.id === state.currentRecipeId);
+      if (!recipe || !recipe.ingredients[ingIndex]) return;
+
+      state.reverseTargetIndex = ingIndex;
+      const item = recipe.ingredients[ingIndex];
+      const currentScaled = Math.round(item.qty * state.multiplier * 100) / 100;
+
+      document.getElementById('reverseModalTitle').textContent = `Escalar por: ${item.name}`;
+      document.getElementById('reverseModalDesc').textContent =
+        `La receta base (1x) lleva ${item.qty} ${item.unit} de ${item.name}. Escribe cuánto tienes disponible:`;
+      document.getElementById('reverseUnitLabel').textContent = item.unit;
+
+      const input = document.getElementById('reverseAvailableInput');
+      input.value = currentScaled;
+      updateReversePreview();
+
+      document.getElementById('modalReverseScale').classList.remove('hidden');
+      setTimeout(() => input.focus(), 100);
+    }
+
+    function updateReversePreview() {
+      const recipe = state.recipes.find(r => r.id === state.currentRecipeId);
+      if (!recipe || state.reverseTargetIndex === null) return;
+      const item = recipe.ingredients[state.reverseTargetIndex];
+      const available = parseFloat(document.getElementById('reverseAvailableInput').value);
+      if (!isNaN(available) && available > 0 && item.qty > 0) {
+        const ratio = available / item.qty;
+        document.getElementById('reversePreviewRatio').textContent =
+          `Nuevo multiplicador calculado: ${formatNumber(ratio)}x`;
+      } else {
+        document.getElementById('reversePreviewRatio').textContent = 'Ingresa una cantidad mayor a 0';
+      }
+    }
+
+    /*************************************************************************
+     * 7. COPIAR LISTA DE COMPRAS / INGREDIENTES AL PORTAPAPELES
+     *************************************************************************/
+    function copyShoppingListToClipboard() {
+      const recipe = state.recipes.find(r => r.id === state.currentRecipeId);
+      if (!recipe) return;
+
+      const factor = state.multiplier;
+      const lines = [
+        `📋 *${recipe.title.toUpperCase()}* (${formatNumber(factor)}x)`,
+        `📦 Rendimiento: ${document.getElementById('liveYield').textContent}`,
+        `⚖️ Peso neto: ${document.getElementById('liveNetWeight').textContent}`,
+        `────────────────────`
+      ];
+
+      recipe.ingredients.forEach(item => {
+        const qty = formatNumber(item.qty * factor);
+        const check = state.checkedIngredients.has(recipe.ingredients.indexOf(item)) ? '✅' : '▫️';
+        lines.push(`${check} ${qty} ${item.unit} — ${item.name}`);
+      });
+
+      lines.push(`────────────────────`);
+      lines.push(`Taller Culinario ILABROK`);
+
+      const textToCopy = lines.join('\n');
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(textToCopy).then(() => {
+          showToast('Lista copiada al portapapeles (lista para WhatsApp)', 'success');
+        }).catch(() => fallbackCopyText(textToCopy));
+      } else {
+        fallbackCopyText(textToCopy);
+      }
+    }
+
+    function fallbackCopyText(textToCopy) {
+      const tempArea = document.createElement('textarea');
+      tempArea.value = textToCopy;
+      tempArea.style.position = 'fixed';
+      tempArea.style.opacity = '0';
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Lista copiada al portapapeles (lista para WhatsApp)', 'success');
+      } catch (err) {
+        showToast('No se pudo copiar automáticamente', 'warn');
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    /*************************************************************************
+     * 8. SCREEN WAKE LOCK API (MANTENER PANTALLA ENCENDIDA EN COCINA)
+     *************************************************************************/
+    async function toggleWakeLock() {
+      const label = document.getElementById('wakeLockLabel');
+      const btn = document.getElementById('btnWakeLock');
+
+      if (state.wakeLock) {
+        try {
+          await state.wakeLock.release();
+        } catch (e) {}
+        state.wakeLock = null;
+        btn.classList.remove('ring-2', 'ring-durazno', 'bg-terracota-dark');
+        label.textContent = 'Pantalla Activa';
+        showToast('Modo pantalla siempre encendida desactivado');
+        return;
+      }
+
+      if ('wakeLock' in navigator) {
+        try {
+          state.wakeLock = await navigator.wakeLock.request('screen');
+          btn.classList.add('ring-2', 'ring-durazno', 'bg-terracota-dark');
+          label.textContent = 'Encendida ✓';
+          showToast('Pantalla bloqueada encendida para cocinar', 'success');
+
+          state.wakeLock.addEventListener('release', () => {
+            state.wakeLock = null;
+            btn.classList.remove('ring-2', 'ring-durazno', 'bg-terracota-dark');
+            label.textContent = 'Pantalla Activa';
+          });
+        } catch (err) {
+          showToast('Tu navegador no permitió bloquear el apagado automático', 'warn');
+        }
+      } else {
+        showToast('Wake Lock no soportado en este navegador', 'warn');
+      }
+    }
+
+    /*************************************************************************
+     * 9. TEMPORIZADOR DE COCINA CON ALERTA SONORA TONE.JS
+     *************************************************************************/
+    function formatTimerDisplay(totalSec) {
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      if (hrs > 0) {
+        return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function setTimerMinutes(minutes, autoStart = false) {
+      clearInterval(state.timerInterval);
+      state.timerRunning = false;
+      state.timerSecondsLeft = Math.round(minutes * 60);
+      document.getElementById('timerDisplay').textContent = formatTimerDisplay(state.timerSecondsLeft);
+      document.getElementById('btnTimerToggle').textContent = 'Iniciar';
+      document.getElementById('floatingTimerBar').classList.remove('timer-ringing', 'bg-terracota-dark');
+      if (autoStart) startOrPauseTimer();
+    }
+
+    let timerSynth = null;
+
+    function unlockTimerAudio() {
+      try {
+        if (typeof Tone !== 'undefined' && Tone.context && Tone.context.state !== 'running') {
+          Tone.start();
+        }
+      } catch (e) {}
+    }
+
+    function playTimerChime() {
+      try {
+        if (typeof Tone !== 'undefined') {
+          if (!timerSynth) {
+            timerSynth = new Tone.PolySynth(Tone.Synth).toDestination();
+          }
+          const now = Tone.now();
+          timerSynth.triggerAttackRelease('C5', '8n', now);
+          timerSynth.triggerAttackRelease('E5', '8n', now + 0.18);
+          timerSynth.triggerAttackRelease('G5', '8n', now + 0.36);
+          timerSynth.triggerAttackRelease('C6', '4n', now + 0.54);
+        }
+      } catch (e) {
+        console.warn('Audio timer no disponible:', e);
+      }
+    }
+
+    function startOrPauseTimer() {
+      unlockTimerAudio();
+      const btn = document.getElementById('btnTimerToggle');
+      const bar = document.getElementById('floatingTimerBar');
+
+      if (state.timerRunning) {
+        clearInterval(state.timerInterval);
+        state.timerRunning = false;
+        btn.textContent = 'Reanudar';
+        return;
+      }
+
+      if (state.timerSecondsLeft <= 0) {
+        state.timerSecondsLeft = 10 * 60; // Default 10 min si está en 00:00
+      }
+
+      bar.classList.remove('timer-ringing', 'bg-terracota-dark');
+      state.timerRunning = true;
+      btn.textContent = 'Pausar';
+
+      state.timerInterval = setInterval(() => {
+        state.timerSecondsLeft -= 1;
+        document.getElementById('timerDisplay').textContent = formatTimerDisplay(Math.max(0, state.timerSecondsLeft));
+
+        if (state.timerSecondsLeft <= 0) {
+          clearInterval(state.timerInterval);
+          state.timerRunning = false;
+          btn.textContent = 'Iniciar';
+          bar.classList.add('timer-ringing', 'bg-terracota-dark');
+          playTimerChime();
+          showToast('⏰ ¡Tiempo terminado en el Taller Culinario!', 'success');
+        }
+      }, 1000);
+    }
+
+    /*************************************************************************
+     * 10. SINCRONIZACIÓN CON GOOGLE SHEET (CSV / JSON)
+     *************************************************************************/
+    async function syncFromGoogleSheet() {
+      const urlInput = document.getElementById('sheetUrlInput').value.trim();
+      if (!urlInput) {
+        showToast('Pega primero el enlace CSV o JSON de tu Google Sheet', 'warn');
+        return;
+      }
+
+      try {
+        showToast('Conectando con Google Sheets...');
+        const response = await fetch(urlInput);
+        if (!response.ok) throw new Error('No se pudo descargar el archivo');
+        const rawText = await response.text();
+
+        // Si el endpoint devuelve JSON estructurado (Apps Script)
+        if (rawText.trim().startsWith('[') || rawText.trim().startsWith('{')) {
+          const parsedJson = JSON.parse(rawText);
+          const list = Array.isArray(parsedJson) ? parsedJson : parsedJson.recipes;
+          if (Array.isArray(list) && list.length > 0 && list[0].ingredients) {
+            state.recipes = list;
+            localStorage.setItem(STORAGE_KEY_RECIPES, JSON.stringify(list));
+            localStorage.setItem(STORAGE_KEY_SHEET_URL, urlInput);
+            document.getElementById('dataSourceBadge').innerHTML =
+              '<span class="w-2 h-2 rounded-full bg-emerald-600"></span> Sincronizado Drive';
+            closeAllModals();
+            renderCatalog();
+            showToast(`¡${list.length} recetas sincronizadas desde Drive!`, 'success');
+            return;
+          }
+        }
+
+        // Si devuelve CSV de una pestaña estandarizada (Unidad, Ingrediente, Base 1x)
+        const rows = rawText.split(/\r?\n/).map(line => line.split(','));
+        if (rows.length > 5) {
+          localStorage.setItem(STORAGE_KEY_SHEET_URL, urlInput);
+          document.getElementById('dataSourceBadge').innerHTML =
+            '<span class="w-2 h-2 rounded-full bg-emerald-600"></span> Enlace Drive Guardado';
+          closeAllModals();
+          showToast('Enlace validado y guardado en caché local', 'success');
+        } else {
+          throw new Error('Formato no reconocido');
+        }
+      } catch (err) {
+        showToast('No se pudo leer la URL (verifica que esté publicada en la web)', 'warn');
+      }
+    }
+
+    /*************************************************************************
+     * 11. GENERACIÓN Y DESCARGA DE ARCHIVOS PARA FIREBASE HOSTING
+     *************************************************************************/
+    function triggerFileDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function setupFirebaseDownloads() {
+      document.getElementById('btnDownloadIndex').addEventListener('click', () => {
+        const clone = document.documentElement.cloneNode(true);
+        ['modalReverseScale', 'modalSyncSheet', 'modalFirebase', 'modalEditRecipe', 'modalNewRecipe', 'modalConverter', 'modalCookMode', 'modalSubstitutes', 'modalWorkshop'].forEach(id => {
+          const modal = clone.querySelector('#' + id);
+          if (modal) modal.classList.add('hidden');
+        });
+        const detail = clone.querySelector('#viewDetail');
+        const catalog = clone.querySelector('#viewCatalog');
+        if (detail) detail.classList.add('hidden');
+        if (catalog) catalog.classList.remove('hidden');
+        const fullHtml = '<!DOCTYPE html>\n' + clone.outerHTML;
+        triggerFileDownload('index.html', fullHtml, 'text/html;charset=utf-8');
+        showToast('Descargando index.html listo para Firebase', 'success');
+      });
+
+      document.getElementById('btnDownloadManifest').addEventListener('click', () => {
+        const manifest = {
+          name: 'Recetario ILABROK - Taller Culinario',
+          short_name: 'Recetario ILABROK',
+          description: 'Recetario artesanal con calculadora de escalado dinámico y modo cocina.',
+          start_url: '/index.html',
+          display: 'standalone',
+          background_color: '#FFF8F5',
+          theme_color: '#8B5023',
+          orientation: 'portrait',
+          icons: [
+            {
+              src: 'https://placehold.co/192x192/8B5023/FFDCC7.png?text=ILABROK',
+              sizes: '192x192',
+              type: 'image/png'
+            },
+            {
+              src: 'https://placehold.co/512x512/8B5023/FFDCC7.png?text=ILABROK',
+              sizes: '512x512',
+              type: 'image/png'
+            }
+          ]
+        };
+        triggerFileDownload('manifest.json', JSON.stringify(manifest, null, 2), 'application/json');
+        showToast('Descargando manifest.json para PWA', 'success');
+      });
+
+      document.getElementById('btnDownloadSw').addEventListener('click', () => {
+        const swCode = `const CACHE_NAME = 'ilabrok-recetario-v1';
+const ASSETS = ['/', '/index.html', '/manifest.json'];
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)));
+});
+self.addEventListener('fetch', (e) => {
+  e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request)));
+});`;
+        triggerFileDownload('sw.js', swCode, 'application/javascript');
+        showToast('Descargando sw.js para modo offline', 'success');
+      });
+
+      document.getElementById('btnDownloadFirebaseJson').addEventListener('click', () => {
+        const firebaseConfig = {
+          hosting: {
+            public: '.',
+            ignore: ['firebase.json', '**/.*', '**/node_modules/**'],
+            rewrites: [
+              { source: '**', destination: '/index.html' }
+            ]
+          }
+        };
+        triggerFileDownload('firebase.json', JSON.stringify(firebaseConfig, null, 2), 'application/json');
+        showToast('Descargando firebase.json para Hosting', 'success');
+      });
+    }
+
+    /*************************************************************************
+     * 12. INICIALIZACIÓN Y EVENT LISTENERS
+     *************************************************************************/
+    function closeAllModals() {
+      document.getElementById('modalReverseScale').classList.add('hidden');
+      document.getElementById('modalSyncSheet').classList.add('hidden');
+      document.getElementById('modalFirebase').classList.add('hidden');
+      document.getElementById('modalEditRecipe').classList.add('hidden');
+      document.getElementById('modalNewRecipe').classList.add('hidden');
+      document.getElementById('modalConverter').classList.add('hidden');
+      document.getElementById('modalCookMode').classList.add('hidden');
+      document.getElementById('modalSubstitutes').classList.add('hidden');
+      document.getElementById('modalWorkshop').classList.add('hidden');
+    }
+
+    let cookStepIndex = 0;
+
+    function openCookMode() {
+      const recipe = state.recipes.find(r => r.id === state.currentRecipeId);
+      if (!recipe || !recipe.steps || recipe.steps.length === 0) return;
+      cookStepIndex = 0;
+      document.getElementById('cookModeRecipeTitle').textContent = recipe.title;
+      renderCookStep(recipe);
+      document.getElementById('modalCookMode').classList.remove('hidden');
+    }
+
+    function renderCookStep(recipe) {
+      const total = recipe.steps.length;
+      document.getElementById('cookModeStepCounter').textContent = `Paso ${cookStepIndex + 1} de ${total}`;
+      document.getElementById('cookModeStepText').textContent = recipe.steps[cookStepIndex];
+      document.getElementById('btnCookPrev').disabled = cookStepIndex === 0;
+      document.getElementById('btnCookPrev').classList.toggle('opacity-40', cookStepIndex === 0);
+      document.getElementById('btnCookNext').textContent = cookStepIndex === total - 1 ? 'Finalizar ✓' : 'Siguiente ➡';
+    }
+
+    function renderWorkshopModal() {
+      const stock = getStoredMap(STORAGE_KEY_STOCK);
+      const stockCont = document.getElementById('stockListContainer');
+      const entries = Object.entries(stock);
+      stockCont.innerHTML = entries.length === 0
+        ? '<p class="text-xs text-cafe-muted">Aún no hay ingredientes en despensa.</p>'
+        : entries.map(([name, qty]) => `
+            <div class="flex items-center justify-between bg-crema px-3 py-1.5 rounded-xl border border-cafe-border text-xs">
+              <span class="font-semibold text-cafe-ink">${escapeHtml(name)}</span>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-terracota">${escapeHtml(qty)}</span>
+                <button type="button" data-del-stock="${escapeHtml(name)}" class="del-stock-btn text-cafe-muted hover:text-red-600 font-bold">✕</button>
+              </div>
+            </div>
+          `).join('');
+
+      stockCont.querySelectorAll('.del-stock-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const map = getStoredMap(STORAGE_KEY_STOCK);
+          delete map[btn.dataset.delStock];
+          localStorage.setItem(STORAGE_KEY_STOCK, JSON.stringify(map));
+          renderWorkshopModal();
+        });
+      });
+
+      let history = [];
+      try { history = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || '[]'); } catch (e) {}
+      const histCont = document.getElementById('historyListContainer');
+      histCont.innerHTML = history.length === 0
+        ? '<p class="text-xs text-cafe-muted">No hay lotes registrados todavía.</p>'
+        : history.map(h => `
+            <div class="flex items-center justify-between bg-crema px-3 py-2 rounded-xl border border-cafe-border text-xs">
+              <div>
+                <span class="font-bold text-cafe-ink">${escapeHtml(h.title)}</span>
+                <span class="block text-[10px] text-cafe-muted">${escapeHtml(h.date)} • ${escapeHtml(h.yieldText)}</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-lg bg-durazno-light text-terracota font-bold">${escapeHtml(h.factor)}x</span>
+            </div>
+          `).join('');
+    }
+
+    function createEditIngredientRow(item = { qty: 100, unit: 'gramo', name: '', note: '', inNetWeight: true }) {
+      const row = document.createElement('div');
+      row.className = 'edit-ing-row grid grid-cols-12 gap-1.5 items-center bg-crema p-2 rounded-xl border border-cafe-border';
+      row.innerHTML = `
+        <input type="text" placeholder="Ingrediente" value="${escapeHtml(item.name)}"
+          class="edit-ing-name col-span-5 sm:col-span-4 px-2.5 py-1.5 rounded-lg bg-white border border-cafe-border text-xs font-semibold text-cafe-ink" />
+        <input type="number" step="any" min="0" placeholder="Cant." value="${item.qty}"
+          class="edit-ing-qty col-span-3 sm:col-span-2 px-2 py-1.5 rounded-lg bg-white border border-cafe-border text-xs font-bold text-terracota text-right" />
+        <input type="text" placeholder="Unidad" value="${escapeHtml(item.unit)}"
+          class="edit-ing-unit col-span-3 sm:col-span-2 px-2 py-1.5 rounded-lg bg-white border border-cafe-border text-xs text-cafe-ink" />
+        <input type="text" placeholder="Nota (opcional)" value="${escapeHtml(item.note || '')}"
+          class="edit-ing-note hidden sm:block sm:col-span-3 px-2 py-1.5 rounded-lg bg-white border border-cafe-border text-xs text-cafe-muted" />
+        <button type="button" aria-label="Eliminar ingrediente"
+          class="remove-edit-ing col-span-1 text-center text-xs font-bold text-cafe-muted hover:text-red-600 py-1.5">✕</button>
+      `;
+      row.dataset.inNetWeight = item.inNetWeight ? 'true' : 'false';
+      if (item.netWeightGrams) row.dataset.netWeightGrams = item.netWeightGrams;
+      row.querySelector('.remove-edit-ing').addEventListener('click', () => row.remove());
+      return row;
+    }
+
+    function openEditRecipeModal() {
+      const recipe = state.recipes.find(r => r.id === state.currentRecipeId);
+      if (!recipe) return;
+      document.getElementById('editRecipeModalTitle').textContent = `Editar: ${recipe.title}`;
+      document.getElementById('editDefaultTimerMin').value = recipe.defaultTimerMin || 10;
+      document.getElementById('editTimeLabel').value = recipe.time || '';
+
+      const container = document.getElementById('editIngredientsContainer');
+      container.innerHTML = '';
+      recipe.ingredients.forEach(item => container.appendChild(createEditIngredientRow(item)));
+
+      document.getElementById('modalEditRecipe').classList.remove('hidden');
+    }
+
+    function saveRecipeEdits() {
+      const recipe = state.recipes.find(r => r.id === state.currentRecipeId);
+      if (!recipe) return;
+
+      const timerMin = parseInt(document.getElementById('editDefaultTimerMin').value, 10);
+      if (!isNaN(timerMin) && timerMin > 0) {
+        recipe.defaultTimerMin = timerMin;
+      }
+      const timeLabel = document.getElementById('editTimeLabel').value.trim();
+      if (timeLabel) recipe.time = timeLabel;
+
+      const rows = document.querySelectorAll('#editIngredientsContainer .edit-ing-row');
+      const updatedIngredients = [];
+      rows.forEach(row => {
+        const name = row.querySelector('.edit-ing-name').value.trim();
+        const qty = parseFloat(row.querySelector('.edit-ing-qty').value);
+        const unit = row.querySelector('.edit-ing-unit').value.trim() || 'gramo';
+        const note = row.querySelector('.edit-ing-note').value.trim();
+        if (name && !isNaN(qty) && qty >= 0) {
+          const isWeightUnit = unit === 'gramo' || unit === 'g' || unit === 'ml';
+          const ing = {
+            qty,
+            unit,
+            name,
+            inNetWeight: row.dataset.inNetWeight === 'true' || isWeightUnit
+          };
+          if (note) ing.note = note;
+          if (row.dataset.netWeightGrams) ing.netWeightGrams = parseFloat(row.dataset.netWeightGrams);
+          updatedIngredients.push(ing);
+        }
+      });
+
+      if (updatedIngredients.length === 0) {
+        showToast('Agrega al menos un ingrediente válido', 'warn');
+        return;
+      }
+
+      recipe.ingredients = updatedIngredients;
+      localStorage.setItem(STORAGE_KEY_RECIPES, JSON.stringify(state.recipes));
+      closeAllModals();
+      openRecipeDetail(recipe.id);
+      renderCatalog();
+      showToast('Receta actualizada y guardada', 'success');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadRecipesFromStorage();
+      renderCategoryFilters();
+      renderCatalog();
+      setupFirebaseDownloads();
+
+      // Recuperar URL guardada de Sheet si existe
+      const savedUrl = localStorage.getItem(STORAGE_KEY_SHEET_URL);
+      if (savedUrl) {
+        document.getElementById('sheetUrlInput').value = savedUrl;
+      }
+
+      // Buscador instantáneo
+      const searchInput = document.getElementById('searchInput');
+      const btnClearSearch = document.getElementById('btnClearSearch');
+      searchInput.addEventListener('input', () => {
+        state.searchQuery = searchInput.value;
+        btnClearSearch.classList.toggle('hidden', !state.searchQuery);
+        renderCatalog();
+      });
+
+      btnClearSearch.addEventListener('click', () => {
+        searchInput.value = '';
+        state.searchQuery = '';
+        btnClearSearch.classList.add('hidden');
+        renderCatalog();
+      });
+
+      // Navegación entre catálogo y detalle
+      function goHome() {
+        state.currentRecipeId = null;
+        document.getElementById('viewDetail').classList.add('hidden');
+        document.getElementById('viewCatalog').classList.remove('hidden');
+      }
+      document.getElementById('btnHome').addEventListener('click', goHome);
+      document.getElementById('btnBackToCatalog').addEventListener('click', goHome);
+
+      // Controles de multiplicador
+      document.getElementById('multiplierInput').addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        if (!isNaN(val) && val > 0) {
+          state.multiplier = val;
+          document.getElementById('multiplierSlider').value = Math.min(Math.max(val, 0.25), 4);
+          updateScaledRecipeView();
+        }
+      });
+
+      document.getElementById('multiplierSlider').addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        state.multiplier = val;
+        document.getElementById('multiplierInput').value = val;
+        updateScaledRecipeView();
+      });
+
+      // Acciones en vista de receta
+      document.getElementById('btnResetChecks').addEventListener('click', () => {
+        state.checkedIngredients.clear();
+        state.checkedSteps.clear();
+        updateScaledRecipeView();
+        showToast('Marcas de ingredientes y pasos reiniciadas');
+      });
+
+      document.getElementById('btnCopyShoppingList').addEventListener('click', copyShoppingListToClipboard);
+
+      // Modal escalado inverso
+      document.getElementById('reverseAvailableInput').addEventListener('input', updateReversePreview);
+      document.getElementById('btnApplyReverseScale').addEventListener('click', () => {
+        const recipe = state.recipes.find(r => r.id === state.currentRecipeId);
+        if (!recipe || state.reverseTargetIndex === null) return;
+        const item = recipe.ingredients[state.reverseTargetIndex];
+        const available = parseFloat(document.getElementById('reverseAvailableInput').value);
+        if (!isNaN(available) && available > 0 && item.qty > 0) {
+          setMultiplier(available / item.qty);
+          closeAllModals();
+          showToast(`Receta escalada según ${formatNumber(available)} ${item.unit} de ${item.name}`, 'success');
+        }
+      });
+
+      // Wake Lock
+      document.getElementById('btnWakeLock').addEventListener('click', toggleWakeLock);
+
+      // Modales Sync & Firebase
+      document.getElementById('btnOpenSync').addEventListener('click', () => {
+        document.getElementById('modalSyncSheet').classList.remove('hidden');
+      });
+      document.getElementById('btnOpenFirebase').addEventListener('click', () => {
+        document.getElementById('modalFirebase').classList.remove('hidden');
+      });
+
+      document.getElementById('btnFetchSheetData').addEventListener('click', syncFromGoogleSheet);
+      document.getElementById('btnRestoreDefaultData').addEventListener('click', () => {
+        state.recipes = JSON.parse(JSON.stringify(DEFAULT_RECIPES));
+        localStorage.removeItem(STORAGE_KEY_RECIPES);
+        localStorage.removeItem(STORAGE_KEY_SHEET_URL);
+        document.getElementById('sheetUrlInput').value = '';
+        document.getElementById('dataSourceBadge').innerHTML =
+          '<span class="w-2 h-2 rounded-full bg-emerald-600"></span> Base ILABROK v2.0';
+        closeAllModals();
+        renderCatalog();
+        showToast('Base estandarizada de 9 recetas restaurada', 'success');
+      });
+
+      // Cerrar modales
+      document.querySelectorAll('.close-modal').forEach(btn => {
+        btn.addEventListener('click', closeAllModals);
+      });
+      ['modalReverseScale', 'modalSyncSheet', 'modalFirebase', 'modalEditRecipe', 'modalNewRecipe', 'modalConverter', 'modalCookMode', 'modalSubstitutes', 'modalWorkshop'].forEach(id => {
+        document.getElementById(id).addEventListener('click', (e) => {
+          if (e.target.id === id) closeAllModals();
+        });
+      });
+
+      // Modo Oscuro
+      if (localStorage.getItem(STORAGE_KEY_DARK) === '1') {
+        document.documentElement.classList.add('dark-mode');
+        document.getElementById('btnToggleDark').textContent = '☀️';
+      }
+      document.getElementById('btnToggleDark').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark-mode');
+        localStorage.setItem(STORAGE_KEY_DARK, isDark ? '1' : '0');
+        document.getElementById('btnToggleDark').textContent = isDark ? '☀️' : '🌙';
+      });
+
+      // Modo Cocina Pantalla Completa
+      document.getElementById('btnOpenCookMode').addEventListener('click', openCookMode);
+      document.getElementById('btnCookPrev').addEventListener('click', () => {
+        const recipe = state.recipes.find(r => r.id === state.currentRecipeId);
+        if (recipe && cookStepIndex > 0) {
+          cookStepIndex--;
+          renderCookStep(recipe);
+        }
+      });
+      document.getElementById('btnCookNext').addEventListener('click', () => {
+        const recipe = state.recipes.find(r => r.id === state.currentRecipeId);
+        if (!recipe) return;
+        if (cookStepIndex < recipe.steps.length - 1) {
+          cookStepIndex++;
+          renderCookStep(recipe);
+        } else {
+          closeAllModals();
+          showToast('¡Receta completada!', 'success');
+        }
+      });
+
+      // Guía de Sustitutos
+      document.getElementById('btnOpenSubstitutes').addEventListener('click', () => {
+        document.getElementById('modalSubstitutes').classList.remove('hidden');
+      });
+
+      // Despensa e Historial
+      document.getElementById('btnOpenWorkshop').addEventListener('click', () => {
+        renderWorkshopModal();
+        document.getElementById('modalWorkshop').classList.remove('hidden');
+      });
+      document.getElementById('btnAddStock').addEventListener('click', () => {
+        const name = document.getElementById('stockNameInput').value.trim();
+        const qty = document.getElementById('stockQtyInput').value.trim();
+        if (!name || !qty) return;
+        const map = getStoredMap(STORAGE_KEY_STOCK);
+        map[name] = qty;
+        localStorage.setItem(STORAGE_KEY_STOCK, JSON.stringify(map));
+        document.getElementById('stockNameInput').value = '';
+        document.getElementById('stockQtyInput').value = '';
+        renderWorkshopModal();
+      });
+      document.getElementById('btnLogBatch').addEventListener('click', () => {
+        const recipe = state.recipes.find(r => r.id === state.currentRecipeId);
+        if (!recipe) return;
+        let history = [];
+        try { history = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || '[]'); } catch (e) {}
+        history.unshift({
+          title: recipe.title,
+          factor: formatNumber(state.multiplier),
+          yieldText: document.getElementById('liveYield').textContent,
+          date: new Date().toLocaleDateString('es-MX', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+        });
+        localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(history.slice(0, 50)));
+        showToast('Lote registrado en el historial', 'success');
+      });
+      document.getElementById('btnClearHistory').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY_HISTORY);
+        renderWorkshopModal();
+      });
+
+      // Imprimir receta
+      document.getElementById('btnPrintRecipe').addEventListener('click', () => window.print());
+
+      // Bitácora / Notas personales (autoguardado)
+      document.getElementById('recipePersonalNotes').addEventListener('input', (e) => {
+        if (!state.currentRecipeId) return;
+        const notes = getStoredMap(STORAGE_KEY_NOTES);
+        notes[state.currentRecipeId] = e.target.value;
+        localStorage.setItem(STORAGE_KEY_NOTES, JSON.stringify(notes));
+        document.getElementById('notesSavedBadge').classList.remove('hidden');
+      });
+
+      // Margen de costos
+      document.getElementById('costMarginInput').addEventListener('input', () => {
+        const recipe = state.recipes.find(r => r.id === state.currentRecipeId);
+        if (recipe) updateCostTotals(recipe);
+      });
+
+      // Conversor rápido
+      document.getElementById('btnOpenConverter').addEventListener('click', () => {
+        updateConverter();
+        document.getElementById('modalConverter').classList.remove('hidden');
+      });
+      document.getElementById('convType').addEventListener('change', updateConverter);
+      document.getElementById('convInput').addEventListener('input', updateConverter);
+
+      // Nueva receta
+      document.getElementById('btnNewRecipe').addEventListener('click', openNewRecipeModal);
+      document.getElementById('btnAddNewRecIng').addEventListener('click', () => {
+        document.getElementById('newRecIngredientsContainer').appendChild(createEditIngredientRow());
+      });
+      document.getElementById('btnSaveNewRecipe').addEventListener('click', saveNewRecipe);
+
+      // Respaldo Exportar / Importar JSON
+      document.getElementById('btnExportBackup').addEventListener('click', () => {
+        const backup = {
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          recipes: state.recipes,
+          costs: getStoredMap(STORAGE_KEY_COSTS),
+          notes: getStoredMap(STORAGE_KEY_NOTES)
+        };
+        triggerFileDownload('recetario_ilabrok_respaldo.json', JSON.stringify(backup, null, 2), 'application/json');
+        showToast('Respaldo JSON descargado', 'success');
+      });
+
+      document.getElementById('inputImportBackup').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            if (Array.isArray(data.recipes) && data.recipes.length > 0) {
+              state.recipes = data.recipes;
+              localStorage.setItem(STORAGE_KEY_RECIPES, JSON.stringify(data.recipes));
+            }
+            if (data.costs) localStorage.setItem(STORAGE_KEY_COSTS, JSON.stringify(data.costs));
+            if (data.notes) localStorage.setItem(STORAGE_KEY_NOTES, JSON.stringify(data.notes));
+            renderCatalog();
+            showToast('Respaldo importado correctamente', 'success');
+          } catch (err) {
+            showToast('Archivo de respaldo inválido', 'warn');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      // Registro de Service Worker para modo offline en Firebase Hosting
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      }
+
+      // Editor de receta (ingredientes y tiempo predefinido)
+      document.getElementById('btnOpenEditRecipe').addEventListener('click', openEditRecipeModal);
+      document.getElementById('btnAddEditIngredient').addEventListener('click', () => {
+        const container = document.getElementById('editIngredientsContainer');
+        container.appendChild(createEditIngredientRow());
+      });
+      document.getElementById('btnSaveRecipeEdits').addEventListener('click', saveRecipeEdits);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeAllModals();
+      });
+
+      // Controles del Temporizador Flotante
+      document.querySelectorAll('.timer-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setTimerMinutes(parseInt(btn.dataset.timerMin, 10), true);
+        });
+      });
+      document.getElementById('btnTimerToggle').addEventListener('click', startOrPauseTimer);
+      document.getElementById('btnTimerReset').addEventListener('click', () => {
+        setTimerMinutes(0, false);
+      });
+
+      // Controles del Panel de Moldes y Recipientes
+      document.getElementById('btnToggleMoldCalc').addEventListener('click', () => {
+        document.getElementById('moldCalculatorBox').classList.toggle('hidden');
+      });
+
+      document.querySelectorAll('.mold-shape-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentMoldShape = btn.dataset.moldShape;
+          document.querySelectorAll('.mold-shape-btn').forEach(b => {
+            const active = b.dataset.moldShape === currentMoldShape;
+            b.className = `mold-shape-btn px-2.5 py-1 rounded-lg text-xs font-bold ${
+              active ? 'bg-terracota text-white' : 'bg-white text-cafe-muted border border-cafe-border'
+            }`;
+          });
+          document.getElementById('moldInputsCapacity').classList.toggle('hidden', currentMoldShape !== 'capacity');
+          document.getElementById('moldInputsRound').classList.toggle('hidden', currentMoldShape !== 'round');
+          document.getElementById('moldInputsRect').classList.toggle('hidden', currentMoldShape !== 'rect');
+          updateMoldCalcPreview();
+        });
+      });
+
+      ['moldCapMl', 'moldFillPct', 'moldDiameter', 'moldRoundHeight', 'moldLength', 'moldWidth', 'moldRectHeight'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', updateMoldCalcPreview);
+      });
+
+      document.getElementById('btnApplyMoldCalc').addEventListener('click', () => {
+        const recipe = state.recipes.find(r => r.id === state.currentRecipeId);
+        if (!recipe) return;
+        const { usableMl } = getCustomMoldVolumeMl();
+        const baseVol = getRecipeBaseVolumeMl(recipe);
+        if (usableMl > 0 && baseVol > 0) {
+          setMultiplier(usableMl / baseVol);
+          showToast('Receta escalada a la capacidad de tu molde', 'success');
+        } else {
+          showToast('Ingresa medidas o capacidad válidas', 'warn');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
