@@ -1354,8 +1354,8 @@
         category: 'Bases',
         categoryLabel: 'Bases de Panadería',
         yieldBase: '~1.0 kg cultivo activo',
-        yieldUnits: 1000,
-        yieldUnitName: 'g cultivo',
+        yieldUnits: 1,
+        yieldUnitName: 'frasco (1 kg)',
         temp: '22-26°C ambiente',
         time: '4-8 hrs fermentación',
         defaultTimerMin: 240,
@@ -1440,6 +1440,7 @@
     const STORAGE_KEY_DARK = 'ilabrok_dark_v1';
     const STORAGE_KEY_STOCK = 'ilabrok_stock_v1';
     const STORAGE_KEY_HISTORY = 'ilabrok_history_v1';
+    const STORAGE_KEY_MARGIN = 'ilabrok_margin_v1';
 
     const state = {
       recipes: [],
@@ -1999,7 +2000,9 @@
       const margin = parseFloat(document.getElementById('costMarginInput').value) || 0;
       const units = (recipe.yieldUnits || 1) * factor;
       const perUnit = units > 0 ? total / units : total;
-      const suggested = perUnit * (1 + margin / 100);
+      const suggested = (margin > 0 && margin < 100)
+        ? perUnit / (1 - margin / 100)
+        : perUnit * (1 + margin / 100);
 
       document.getElementById('costTotalBatch').textContent = `$${total.toFixed(2)}`;
       document.getElementById('costPerUnit').textContent = `$${perUnit.toFixed(2)}`;
@@ -2796,8 +2799,13 @@ self.addEventListener('fetch', (e) => {
         document.getElementById('notesSavedBadge').classList.remove('hidden');
       });
 
-      // Margen de costos
-      document.getElementById('costMarginInput').addEventListener('input', () => {
+      // Margen de costos (con persistencia)
+      const savedMargin = localStorage.getItem(STORAGE_KEY_MARGIN);
+      if (savedMargin !== null) {
+        document.getElementById('costMarginInput').value = savedMargin;
+      }
+      document.getElementById('costMarginInput').addEventListener('input', (e) => {
+        localStorage.setItem(STORAGE_KEY_MARGIN, e.target.value);
         const recipe = state.recipes.find(r => r.id === state.currentRecipeId);
         if (recipe) updateCostTotals(recipe);
       });
