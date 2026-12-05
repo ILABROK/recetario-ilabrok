@@ -1724,6 +1724,13 @@
     let currentMoldShape = 'capacity';
 
     function renderMoldsPanel(recipe) {
+      const moldsPanel = document.getElementById('moldsPanel');
+      if (recipe.category === 'Bebidas') {
+        moldsPanel.classList.add('hidden');
+        return;
+      }
+      moldsPanel.classList.remove('hidden');
+
       const container = document.getElementById('savedMoldsContainer');
       const baseVol = getRecipeBaseVolumeMl(recipe);
 
