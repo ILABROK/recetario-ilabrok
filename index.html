@@ -723,9 +723,11 @@
 
     <div class="flex items-center gap-1.5">
       <!-- Presets rápidos de tiempo -->
-      <button type="button" data-timer-min="5" class="timer-preset px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition">5m</button>
-      <button type="button" data-timer-min="15" class="timer-preset px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition">15m</button>
-      <button type="button" data-timer-min="75" class="timer-preset px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition">1:15h</button>
+      <button type="button" data-timer-min="5" class="timer-preset px-2 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition">5m</button>
+      <button type="button" data-timer-min="15" class="timer-preset px-2 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition">15m</button>
+      <button type="button" data-timer-min="75" class="timer-preset hidden sm:inline-block px-2 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition">1:15h</button>
+      <input id="timerCustomMin" type="number" min="1" max="1440" placeholder="min" title="Escribir minutos" aria-label="Minutos personalizados"
+        class="w-12 px-1.5 py-1.5 rounded-lg bg-white/15 text-white placeholder:text-white/60 text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-durazno" />
 
       <!-- Play / Pause -->
       <button id="btnTimerToggle" type="button" class="px-3 py-1.5 rounded-xl bg-terracota hover:bg-terracota-light text-white text-xs font-bold transition active:scale-95">
@@ -2886,6 +2888,22 @@ self.addEventListener('fetch', (e) => {
       document.getElementById('btnTimerToggle').addEventListener('click', startOrPauseTimer);
       document.getElementById('btnTimerReset').addEventListener('click', () => {
         setTimerMinutes(0, false);
+        document.getElementById('timerCustomMin').value = '';
+      });
+      const timerCustomInput = document.getElementById('timerCustomMin');
+      timerCustomInput.addEventListener('change', () => {
+        const mins = parseFloat(timerCustomInput.value);
+        if (!isNaN(mins) && mins > 0) {
+          setTimerMinutes(mins, false);
+        }
+      });
+      timerCustomInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const mins = parseFloat(timerCustomInput.value);
+          if (!isNaN(mins) && mins > 0) {
+            setTimerMinutes(mins, true);
+          }
+        }
       });
 
       // Controles del Panel de Moldes y Recipientes
